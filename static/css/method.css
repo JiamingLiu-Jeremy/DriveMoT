@@ -1,0 +1,316 @@
+/* DriveMoT method flow. The markup comes from tools/build_method_flow.py, the behaviour from static/js/method.js.
+   Without JavaScript the complete diagram is shown, with the six captions as a list. */
+.mflow{
+  --mf-bg:var(--bg,#0b0d11);--mf-panel:var(--panel,#13161c);--mf-panel2:var(--panel-2,#191d25);
+  --mf-line:var(--line,rgba(255,255,255,.10));--mf-line2:var(--line-2,rgba(255,255,255,.18));
+  --mf-text:var(--text,#f2f4f8);--mf-text2:var(--text-2,#b6bdc9);--mf-text3:var(--text-3,#7f8796);
+  --mf-accent:var(--accent,#6cb6ff);--mf-vis:var(--vis,#3ddc97);--mf-video:var(--video,#5ea6ff);--mf-action:var(--action,#ff9d5c);--mf-grad:var(--grad,#b794f6);
+  --mf-inst:#e8d27a;
+  --mf-font:var(--font,"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif);
+  position:relative;box-sizing:border-box;width:100%;max-width:960px;margin:0 auto;padding:16px 16px 16px;
+  background:linear-gradient(180deg,var(--mf-panel),#101318);border:1px solid var(--mf-line);border-radius:20px;
+  color:var(--mf-text2);font-family:var(--mf-font);line-height:1.5;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.7);
+}
+.mflow *,.mflow *::before,.mflow *::after{box-sizing:border-box}
+.mflow:focus-visible{outline:2px solid var(--mf-accent);outline-offset:3px}
+.mflow__head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin:0 2px 8px}
+.mflow__label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-text3);white-space:nowrap}
+
+/* ---------- stage ---------- */
+.mflow__stage{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:1px solid var(--mf-line);
+  background:var(--mf-bg) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px) 0 0/22px 22px}
+.mflow__svg{display:block;width:100%;height:auto;aspect-ratio:var(--mf-aspect,1.7);transition:opacity .22s ease}
+/* back to the first step: the stage fades out, is emptied without motion (is-cut), and is built up again */
+.mflow.is-wipe .mflow__svg{opacity:0}
+.mflow.is-wipe .mflow__now{opacity:0;transition:opacity .2s ease}
+.mflow.is-cut,.mflow.is-cut *{transition:none!important}
+.mflow:not(.js) .mflow__svg{aspect-ratio:var(--mf-canvas,1112/576);min-width:760px}
+.mflow:not(.js) .mflow__stage{overflow-x:auto}
+/* the camera leaves the inputs behind: the left edge fades out */
+.mflow__stage::after{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:11%;pointer-events:none;opacity:0;transition:opacity .7s ease;
+  background:linear-gradient(90deg,var(--mf-bg) 0,rgba(11,13,17,.86) 38%,rgba(11,13,17,0) 100%)}
+.mflow.js:not(.is-narrow)[data-step="3"] .mflow__stage::after,
+.mflow.js:not(.is-narrow)[data-step="4"] .mflow__stage::after,
+.mflow.js:not(.is-narrow)[data-step="5"] .mflow__stage::after{opacity:1}
+/* narrow layout: on tablets the stage keeps the size of a phone screen, centered in the card */
+.mflow.is-narrow .mflow__stage{max-width:480px;margin-inline:auto}
+.mflow.is-narrow .mflow__svg{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9px,#000 calc(100% - 9px),transparent 100%)}
+
+/* the step in view: number, title and caption, in the corner that the camera leaves free */
+.mflow__now{position:absolute;z-index:2;top:2.1cqw;left:2.3cqw;max-width:60%;display:none;flex-direction:column;pointer-events:none}
+.mflow.js .mflow__now{display:flex}
+.mflow.js.is-narrow .mflow__now{display:none}
+.mflow[data-step="4"] .mflow__now,.mflow[data-step="5"] .mflow__now{max-width:25%}
+.mflow[data-step="6"] .mflow__now{max-width:32.5%}
+.mflow__now-k{font-size:clamp(10px,1.3cqw,12.5px);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mf-accent)}
+.mflow__now-t{margin-top:.55cqw;font-size:clamp(16px,2.6cqw,25px);line-height:1.15;font-weight:650;letter-spacing:-.02em;color:var(--mf-text);text-wrap:balance}
+.mflow__now-c{margin-top:.8cqw;font-size:clamp(11px,1.56cqw,14.5px);line-height:1.5;color:var(--mf-text2);text-wrap:pretty}
+.mflow__now.is-in>*{animation:mf-now .5s ease both}
+.mflow__now.is-in .mflow__now-c{animation-delay:.12s}
+/* in the last step the camera first moves back, then the caption appears beside the outline of the expert */
+.mflow[data-step="6"] .mflow__now.is-in>*{animation-delay:.5s}
+.mflow[data-step="6"] .mflow__now.is-in .mflow__now-c{animation-delay:.62s}
+@keyframes mf-now{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- svg typography ---------- */
+.mflow text{font-family:var(--mf-font);font-weight:500}
+.mflow .t{font-size:16px;fill:var(--mf-text2)}
+.mflow .tb{font-size:16px;fill:var(--mf-text)}
+.mflow .ts{font-size:14px;fill:var(--mf-text3)}
+.mflow .tk{font-size:15px;fill:var(--mf-text2)}
+.mflow .tl{font-size:15px;font-weight:650}
+.mflow .tt{font-size:18px;font-weight:700;fill:var(--mf-text)}
+.mflow .tag{font-size:11.5px;font-weight:600;fill:#fff}
+.mflow .tdn{font-size:14px;font-weight:600;fill:var(--mf-text)}
+.mflow .tghost{font-size:20px;font-weight:600;fill:var(--mf-text);letter-spacing:.01em}
+.mflow .c-video-x{fill:var(--mf-video)}.mflow .c-action-x{fill:var(--mf-action)}.mflow .c-vis-x{fill:var(--mf-vis)}
+.mflow .c-grad-x{fill:var(--mf-grad)}.mflow .c-ja-x{fill:var(--mf-text)}
+
+/* ---------- colors of wires, heads, dots ---------- */
+.mflow .c-video-s{stroke:var(--mf-video)}.mflow .c-video-f{fill:var(--mf-video)}.mflow .c-video-l{stroke:#d4e6ff}
+.mflow .c-action-s{stroke:var(--mf-action)}.mflow .c-action-f{fill:var(--mf-action)}.mflow .c-action-l{stroke:#ffe3cc}
+.mflow .c-vis-s{stroke:var(--mf-vis)}.mflow .c-vis-f{fill:var(--mf-vis)}.mflow .c-vis-l{stroke:#d3ffe9}
+.mflow .c-grad-s{stroke:var(--mf-grad)}.mflow .c-grad-f{fill:var(--mf-grad)}.mflow .c-grad-l{stroke:#c9a9ff}
+.mflow .c-neutral-s{stroke:#aab2c0}.mflow .c-neutral-f{fill:#aab2c0}.mflow .c-neutral-l{stroke:#fff}
+.mflow .c-text-s{stroke:var(--mf-inst)}.mflow .c-text-f{fill:var(--mf-inst)}.mflow .c-text-l{stroke:#fff6cf}
+.mflow .c-ja-s{stroke:var(--mf-text)}.mflow .c-ja-f{fill:var(--mf-text)}
+.mflow .mf-wire{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-opacity:.9}
+.mflow .mf-ja .mf-wire{stroke-width:1.8;stroke-opacity:.8}
+.mflow .mf-flow{fill:none;stroke-width:2.8;stroke-dasharray:2 12;stroke-linecap:round;animation:mf-dash 1s linear infinite}
+.mflow .mf-g .mf-flow{stroke-width:4.2;stroke-dasharray:2.5 10.5;animation-duration:.8s}
+@keyframes mf-dash{to{stroke-dashoffset:-14}}
+@keyframes mf-dash-g{to{stroke-dashoffset:-13}}
+.mflow .mf-g .mf-flow{animation-name:mf-dash-g}
+
+/* ---------- shapes ---------- */
+.mflow .bx{fill:var(--mf-panel2);stroke:var(--mf-line2);stroke-width:1.4}
+.mflow .bx-vis{stroke:var(--mf-vis);fill:rgba(61,220,151,.14)}
+.mflow .chip{fill:var(--mf-panel2);stroke:var(--mf-line2);stroke-width:1.4}
+.mflow .chip-x{stroke:var(--mf-inst);fill:rgba(232,210,122,.10)}
+.mflow .chip-a{stroke:var(--mf-action);fill:rgba(255,157,92,.10);stroke-dasharray:5 4}
+.mflow .mot{fill:rgba(255,255,255,.02);stroke:rgba(255,255,255,.26);stroke-width:1.8}
+.mflow .lane{stroke-width:1.2}
+.mflow .lane.c-video-b{fill:rgba(94,166,255,.09);stroke:rgba(94,166,255,.5)}
+.mflow .lane.c-action-b{fill:rgba(255,157,92,.09);stroke:rgba(255,157,92,.5)}
+.mflow .mf-cell{stroke-width:1.5}
+.mflow .mf-cell.c-video-c{fill:rgba(94,166,255,.34);stroke:var(--mf-video)}
+.mflow .mf-cell.c-action-c{fill:rgba(255,157,92,.34);stroke:var(--mf-action)}
+.mflow .hatch{fill:url(#mf-hatch)}
+.mflow .mf-noise{opacity:0}
+.mflow .mf-pulse{fill:#fff;opacity:0}
+.mflow .mf-ring{fill:none;stroke:var(--mf-grad);stroke-width:2.2}
+.mflow .tok{stroke:rgba(255,255,255,.4);stroke-width:.8}
+.mflow .tapdot{fill:var(--mf-vis);stroke:var(--mf-bg);stroke-width:1.6}
+.mflow .band{fill:rgba(61,220,151,.06);stroke:var(--mf-vis);stroke-width:2;stroke-dasharray:9 7}
+.mflow .ro{fill:rgba(61,220,151,.2);stroke:var(--mf-vis);stroke-width:1.6}
+.mflow .regbg{fill:#0f1a17;stroke:rgba(61,220,151,.55);stroke-width:1}
+.mflow .reg{fill:rgba(61,220,151,.30)}
+.mflow .reg.r0{fill:rgba(61,220,151,.8)}.mflow .reg.r1{fill:rgba(61,220,151,.42)}.mflow .reg.r2{fill:rgba(61,220,151,.58)}
+.mflow .reg.r3{fill:rgba(61,220,151,.3)}.mflow .reg.r4{fill:rgba(61,220,151,.18)}
+.mflow .loss{fill:rgba(183,148,246,.16);stroke:var(--mf-grad);stroke-width:1.8}
+.mflow .badge{fill:#1d2a3a;stroke:#6aa9e8;stroke-width:1.2}
+.mflow .snow{stroke:#bfe3ff}
+.mflow .imgb{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1}
+.mflow .tagbg{fill:rgba(11,13,17,.78)}
+.mflow .bev{fill:#10141b;stroke:var(--mf-line2);stroke-width:1.2}
+.mflow .road{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2;stroke-dasharray:7 7}
+.mflow .traj{fill:none;stroke:var(--mf-action);stroke-width:2.4;stroke-opacity:.9}
+.mflow .car{fill:#e9edf4;stroke:#0b0d11;stroke-width:1}
+.mflow .wpt{fill:var(--mf-action);stroke:#0b0d11;stroke-width:1.4}
+.mflow .dn{fill:var(--mf-panel2);stroke:var(--mf-line2);stroke-width:1.2}
+.mflow .dnbg{fill:rgba(255,255,255,.12)}
+.mflow .mf-dnbar{fill:var(--mf-accent);transform-box:fill-box;transform-origin:left center;transform:scaleX(0)}
+.mflow .tg{opacity:0;transition:opacity .45s}
+.mflow[data-target="dino"] .tg[data-tg="dino"],.mflow[data-target="depth"] .tg[data-tg="depth"]{opacity:1}
+
+/* ---------- parts: added step by step (only with JS) ---------- */
+.mflow.js .mf-p{opacity:0;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.mflow.js .mf-p.on{opacity:1;transition-delay:var(--d,0ms)}
+/* q: the part was there before, or belongs to an earlier step. It comes back almost at once. */
+.mflow.js .mf-p.on.q{transition-delay:calc(var(--d,0ms) * .25)}
+.mflow.js .mf-p.on.dim{opacity:.36;transition-delay:0s}
+.mflow.js .mf-p.on.ghost{opacity:.32;transition-delay:0s}
+.mflow.js .mf-p.on.off{opacity:0;transition-delay:0s}
+.mflow.js .mf-rise{transform:translateY(9px)}
+.mflow.js .mf-rise.on{transform:none}
+.mflow.js .mf-pop{transform:translateX(-7px)}
+.mflow.js .mf-pop.on{transform:none}
+/* a wire is drawn from its start, then its head appears, then its dots start to run */
+.mflow.js .mf-wire{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--w,.45s) ease,stroke-opacity .4s ease;transition-delay:0s}
+.mflow.js .mf-p.on .mf-wire{stroke-dashoffset:0;transition-delay:var(--d,0ms),0s}
+.mflow.js .mf-p.on.q .mf-wire{transition-delay:calc(var(--d,0ms) * .25),0s}
+.mflow.js .mf-head{opacity:0;transition:opacity .18s ease;transition-delay:0s}
+.mflow.js .mf-p.on .mf-head{opacity:1;transition-delay:calc(var(--d,0ms) + var(--w,.45s) - .12s)}
+.mflow.js .mf-p.on.q .mf-head{transition-delay:calc(var(--d,0ms) * .25 + var(--w,.45s) - .12s)}
+.mflow.js .mf-flow{opacity:0;transition:opacity .3s ease;transition-delay:0s}
+.mflow.js .mf-p.on .mf-flow{opacity:.95;transition-delay:calc(var(--d,0ms) + var(--w,.45s))}
+.mflow.js .mf-p.on.q .mf-flow{transition-delay:calc(var(--d,0ms) * .25 + var(--w,.45s))}
+.mflow.js .mf-p.on.dim .mf-flow,.mflow.js .mf-p.on.ghost .mf-flow,.mflow.js .mf-p.on.off .mf-flow{opacity:0;transition-delay:0s}
+.mflow.js .mf-ja .mf-wire{stroke-dasharray:none;stroke-dashoffset:0}
+/* top view: the trajectory is drawn, then the waypoints appear one by one */
+.mflow.js .mf-bev .traj{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease;transition-delay:0s}
+.mflow.js .mf-bev.on .traj{stroke-dashoffset:0;transition-delay:calc(var(--d,0ms) + .45s)}
+.mflow.js .mf-bev .wpt{opacity:0;transition:opacity .2s ease;transition-delay:0s}
+.mflow.js .mf-bev.on .wpt{opacity:1;transition-delay:calc(var(--d,0ms) + .55s + var(--i) * .1s)}
+
+/* step 2: three passes through the blocks, the states get cleaner with each pass */
+.mflow.js .mf-noise{transition:opacity .5s ease;transition-delay:calc(var(--i,0) * .11s + .12s)}
+.mflow.js[data-step="2"][data-phase="0"] .mf-noise{opacity:1}
+.mflow.js[data-step="2"][data-phase="1"] .mf-noise{opacity:.66}
+.mflow.js[data-step="2"][data-phase="2"] .mf-noise{opacity:.33}
+.mflow.js[data-step="2"][data-phase="1"] .mf-pulse{animation:mf-pass1 .75s ease both;animation-delay:calc(var(--i) * .11s)}
+.mflow.js[data-step="2"][data-phase="2"] .mf-pulse{animation:mf-pass2 .75s ease both;animation-delay:calc(var(--i) * .11s)}
+.mflow.js[data-step="2"][data-phase="3"] .mf-pulse{animation:mf-pass3 .75s ease both;animation-delay:calc(var(--i) * .11s)}
+@keyframes mf-pass1{0%,100%{opacity:0}35%{opacity:.62}}
+@keyframes mf-pass2{0%,100%{opacity:0}35%{opacity:.62}}
+@keyframes mf-pass3{0%,100%{opacity:0}35%{opacity:.62}}
+.mflow.js[data-step="2"][data-phase="1"] .mf-ja.on{animation:mf-ja1 .75s ease both;animation-delay:calc(var(--i) * .11s)}
+.mflow.js[data-step="2"][data-phase="2"] .mf-ja.on{animation:mf-ja2 .75s ease both;animation-delay:calc(var(--i) * .11s)}
+.mflow.js[data-step="2"][data-phase="3"] .mf-ja.on{animation:mf-ja3 .75s ease both;animation-delay:calc(var(--i) * .11s)}
+@keyframes mf-ja1{0%,100%{filter:none}35%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff)}}
+@keyframes mf-ja2{0%,100%{filter:none}35%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff)}}
+@keyframes mf-ja3{0%,100%{filter:none}35%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff)}}
+.mflow.js .mf-dnbar{transition:transform 1.2s linear}
+.mflow.js[data-step="2"][data-phase="1"] .mf-dnbar{transform:scaleX(.34)}
+.mflow.js[data-step="2"][data-phase="2"] .mf-dnbar{transform:scaleX(.67)}
+.mflow.js[data-step="2"][data-phase="3"] .mf-dnbar{transform:scaleX(1)}
+
+/* step 5: the gradient runs back along the wires that carried the states */
+.mflow.js[data-step="5"]:not([data-phase="0"]) .mf-p.mf-fwd .mf-flow{opacity:0;transition-delay:0s}
+.mflow.js[data-step="5"]:not([data-phase="0"]) .mf-p.mf-fwd .mf-wire{stroke-opacity:.4}
+.mflow.js[data-step="5"]:not([data-phase="0"]) .mf-p.mf-fwd .mf-head{opacity:.45;transition-delay:0s}
+.mflow.js .mf-p.on>.mf-ring{animation:mf-ring 1.5s ease-in-out infinite}
+@keyframes mf-ring{0%,100%{opacity:.35}50%{opacity:1}}
+.mflow.js[data-step="5"]:not([data-phase="0"]) .mf-losspill .loss{animation:mf-loss 1.2s ease-in-out infinite}
+@keyframes mf-loss{0%,100%{stroke-width:1.8;fill:rgba(183,148,246,.16)}50%{stroke-width:3.2;fill:rgba(183,148,246,.42)}}
+/* narrow screens: the camera ends with the backbone box, so the gradient label takes the place of "5 selected blocks" */
+.mflow.is-narrow .mf-gradlabel text{text-anchor:end;transform:translateX(-198px)}
+.mflow.js.is-narrow[data-step="5"]:not([data-phase="0"]) .mf-p.mf-sel{opacity:0;transition-delay:0s}
+
+/* step 6: the taps retract, the expert stays as an outline, the backbone keeps running */
+.mflow.js .mf-tap.on.off{transition-delay:.5s}
+.mflow.js .mf-tap.on.off .mf-wire{stroke-dashoffset:-1;transition:stroke-dashoffset .5s ease-in;transition-delay:0s}
+.mflow.js .mf-tap.on.off .mf-head{opacity:0;transition-delay:0s}
+.mflow.js .mf-shell.on.ghost .band{stroke-dasharray:4 9}
+.mflow.js[data-step="6"] .mf-pulse{animation:mf-run 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * .17s + .9s)}
+@keyframes mf-run{0%,26%,100%{opacity:0}9%{opacity:.5}}
+
+.mflow.is-static,.mflow.is-static *{transition:none!important;animation:none!important}
+.mflow.is-offscreen .mf-flow,.mflow.is-offscreen .mf-pulse,.mflow.is-offscreen .mf-ring{animation-play-state:paused}
+
+/* ---------- without JavaScript: the complete diagram ---------- */
+.mflow:not(.js) [data-only],.mflow:not(.js) .mf-ghostlabel,.mflow:not(.js) .mf-g,.mflow:not(.js) .mf-gradlabel,.mflow:not(.js) .mf-ring{display:none}
+.mflow:not(.js) .mflow__ctl,.mflow:not(.js) .mflow__toggle{display:none}
+
+/* ---------- controls ---------- */
+.mflow__ctl{display:flex;gap:10px 12px;align-items:center;margin-top:12px}
+.mflow__chips{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.mflow__chip{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:40px;
+  padding:6px 8px;border-radius:12px;border:1px solid var(--mf-line);cursor:pointer;font:600 13px/1.2 var(--mf-font);color:var(--mf-text3);white-space:nowrap;
+  transition:background .25s,color .25s,border-color .25s}
+.mflow__chip:hover{color:var(--mf-text);border-color:var(--mf-line2)}
+.mflow__chip:focus-visible{outline:2px solid var(--mf-accent);outline-offset:2px}
+.mflow__chip[aria-current="step"]{color:var(--mf-text);background:var(--mf-panel2);border-color:rgba(108,182,255,.55)}
+.mflow__chip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--mf-accent);transform:scaleX(0);transform-origin:left}
+.mflow__chip[aria-current="step"]::after{transform:scaleX(var(--mf-p,0))}
+.mflow__num{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.08);font-size:12px;font-weight:700}
+.mflow__chip[aria-current="step"] .mflow__num{background:var(--mf-accent);color:#04111f}
+.mflow__btns{flex:none;display:flex;gap:6px}
+.mflow__btn{all:unset;box-sizing:border-box;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--mf-line2);color:var(--mf-text);background:var(--mf-panel2);transition:background .2s,border-color .2s}
+.mflow__btn:hover{border-color:var(--mf-accent)}
+.mflow__btn:focus-visible{outline:2px solid var(--mf-accent);outline-offset:2px}
+.mflow__btn svg{width:16px;height:16px;fill:currentColor}
+.mflow__btn--play{width:46px;border-radius:19px}
+.mflow__btn .ic-pause{display:none}.mflow.is-playing .mflow__btn .ic-play{display:none}.mflow.is-playing .mflow__btn .ic-pause{display:block}
+
+/* ---------- captions: in the stage on wide screens, below the controls on narrow ones ---------- */
+.mflow__caps{display:grid;margin:12px 2px 0;padding:0;list-style:none}
+.mflow__cap{grid-area:1/1;font-size:15px;color:var(--mf-text2)}
+.mflow__cap .mflow__capt{margin:0 0 3px;font-size:17px;line-height:1.3;color:var(--mf-text);font-weight:650}
+.mflow__cap p{margin:0}
+.mflow.js .mflow__cap{opacity:0;visibility:hidden;transition:opacity .4s}
+.mflow.js .mflow__cap.is-active{opacity:1;visibility:visible}
+.mflow.js:not(.is-narrow) .mflow__caps{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mflow:not(.js) .mflow__caps{display:block;list-style:decimal;padding-left:22px}
+.mflow:not(.js) .mflow__cap{margin-bottom:10px}
+
+.mflow__foot{margin-top:12px}
+.mflow__legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--mf-text2)}
+.mflow__legend li{display:inline-flex;align-items:center;gap:6px}
+.mflow__legend svg{width:22px;height:14px;flex:none}
+.mflow__toggle{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--mf-text3);transition:opacity .35s}
+.mflow.js .mflow__toggle{opacity:0;pointer-events:none;visibility:hidden}
+.mflow.js[data-step="5"] .mflow__toggle{opacity:1;pointer-events:auto;visibility:visible}
+.mflow__seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--mf-panel2);border:1px solid var(--mf-line2)}
+.mflow__seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 12px;border-radius:999px;font:600 13px/1.2 var(--mf-font);color:var(--mf-text3);white-space:nowrap}
+.mflow__seg button[aria-pressed="true"]{background:var(--mf-accent);color:#04111f}
+.mflow__seg button:focus-visible{outline:2px solid var(--mf-accent);outline-offset:2px}
+
+/* ---------- light theme: the colors written out above, with light values (the variables follow the page) ---------- */
+[data-theme="light"] .mflow{--mf-inst:#86680a;background:linear-gradient(180deg,var(--mf-panel),#eceef2);box-shadow:0 24px 60px -34px rgba(15,23,42,.3)}
+[data-theme="light"] .mflow__stage{background:var(--mf-bg) radial-gradient(rgba(15,23,42,.11) 1px,transparent 1.3px) 0 0/22px 22px}
+[data-theme="light"] .mflow__stage::after{background:linear-gradient(90deg,var(--mf-bg) 0,rgba(255,255,255,.86) 38%,rgba(255,255,255,0) 100%)}
+[data-theme="light"] .mflow .c-neutral-s{stroke:#6f7787}[data-theme="light"] .mflow .c-neutral-f{fill:#6f7787}
+[data-theme="light"] .mflow .bx-vis{fill:rgba(7,116,75,.09)}
+[data-theme="light"] .mflow .chip-x{fill:rgba(134,104,10,.08)}
+[data-theme="light"] .mflow .chip-a{fill:rgba(176,78,11,.07)}
+[data-theme="light"] .mflow .mot{fill:rgba(15,23,42,.02);stroke:rgba(15,23,42,.3)}
+[data-theme="light"] .mflow .lane.c-video-b{fill:rgba(29,104,204,.06);stroke:rgba(29,104,204,.45)}
+[data-theme="light"] .mflow .lane.c-action-b{fill:rgba(176,78,11,.06);stroke:rgba(176,78,11,.45)}
+[data-theme="light"] .mflow .mf-cell.c-video-c{fill:rgba(29,104,204,.2)}
+[data-theme="light"] .mflow .mf-cell.c-action-c{fill:rgba(176,78,11,.18)}
+[data-theme="light"] .mflow .hz-bg{fill:#0d1117;fill-opacity:.3}
+[data-theme="light"] .mflow .mf-pulse{fill:#0d1117;fill-opacity:.3}
+[data-theme="light"] .mflow .band{fill:rgba(7,116,75,.05)}
+[data-theme="light"] .mflow .ro{fill:rgba(7,116,75,.12)}
+[data-theme="light"] .mflow .regbg{fill:#eaf5ef;stroke:rgba(7,116,75,.5)}
+[data-theme="light"] .mflow .reg{fill:rgba(7,116,75,.3)}
+[data-theme="light"] .mflow .reg.r0{fill:rgba(7,116,75,.8)}[data-theme="light"] .mflow .reg.r1{fill:rgba(7,116,75,.42)}[data-theme="light"] .mflow .reg.r2{fill:rgba(7,116,75,.58)}
+[data-theme="light"] .mflow .reg.r3{fill:rgba(7,116,75,.3)}[data-theme="light"] .mflow .reg.r4{fill:rgba(7,116,75,.18)}
+[data-theme="light"] .mflow .loss{fill:rgba(114,70,208,.1)}
+[data-theme="light"] .mflow .badge{fill:#e3edfa;stroke:#3a76c8}
+[data-theme="light"] .mflow .snow{stroke:#2a62b0}
+[data-theme="light"] .mflow .imgb{stroke:rgba(15,23,42,.22)}
+[data-theme="light"] .mflow .bev{fill:#f1f3f6}
+[data-theme="light"] .mflow .road{stroke:rgba(15,23,42,.2)}
+[data-theme="light"] .mflow .car{fill:#2b3240;stroke:#fff}
+[data-theme="light"] .mflow .wpt{stroke:#fff}
+[data-theme="light"] .mflow .dnbg{fill:rgba(15,23,42,.1)}
+[data-theme="light"] .mflow .lg-video{fill:rgba(29,104,204,.22);stroke:var(--mf-video)}
+[data-theme="light"] .mflow .lg-action{fill:rgba(176,78,11,.2);stroke:var(--mf-action)}
+[data-theme="light"] .mflow .lg-vis{fill:rgba(7,116,75,.1);stroke:var(--mf-vis)}
+[data-theme="light"] .mflow .lg-grad{stroke:var(--mf-grad)}
+[data-theme="light"] .mflow .lg-clean{fill:var(--mf-video)}
+[data-theme="light"] .mflow__chip[aria-current="step"]{border-color:rgba(29,78,216,.45)}
+[data-theme="light"] .mflow__num{background:rgba(15,23,42,.07)}
+[data-theme="light"] .mflow__chip[aria-current="step"] .mflow__num,[data-theme="light"] .mflow__seg button[aria-pressed="true"]{color:#fff}
+/* the pulses of the joint attention and of the loss: a dark glow instead of a white one, a purple of the light palette */
+[data-theme="light"] .mflow.js[data-step="2"][data-phase="1"] .mf-ja.on{animation-name:mf-ja1-l}
+[data-theme="light"] .mflow.js[data-step="2"][data-phase="2"] .mf-ja.on{animation-name:mf-ja2-l}
+[data-theme="light"] .mflow.js[data-step="2"][data-phase="3"] .mf-ja.on{animation-name:mf-ja3-l}
+@keyframes mf-ja1-l{0%,100%{filter:none}35%{filter:drop-shadow(0 0 4px rgba(13,17,23,.55)) drop-shadow(0 0 1.5px rgba(13,17,23,.6))}}
+@keyframes mf-ja2-l{0%,100%{filter:none}35%{filter:drop-shadow(0 0 4px rgba(13,17,23,.55)) drop-shadow(0 0 1.5px rgba(13,17,23,.6))}}
+@keyframes mf-ja3-l{0%,100%{filter:none}35%{filter:drop-shadow(0 0 4px rgba(13,17,23,.55)) drop-shadow(0 0 1.5px rgba(13,17,23,.6))}}
+[data-theme="light"] .mflow.js[data-step="5"]:not([data-phase="0"]) .mf-losspill .loss{animation-name:mf-loss-l}
+@keyframes mf-loss-l{0%,100%{stroke-width:1.8;fill:rgba(114,70,208,.1)}50%{stroke-width:3.2;fill:rgba(114,70,208,.3)}}
+
+@media (max-width:820px){
+  .mflow{padding:12px 12px 14px;border-radius:18px}
+  .mflow__ctl{flex-direction:column;align-items:stretch}
+  .mflow__btns{justify-content:center}
+  .mflow__chip{min-height:38px;padding:6px 4px}
+  .mflow__word{display:none}
+  .mflow__cap{font-size:14.5px}
+  .mflow__head{flex-wrap:wrap}
+  .mflow__label{font-size:12px;letter-spacing:.06em}
+  .mflow__toggle>span:first-child{display:none}
+  .mflow__seg button{padding:5px 8px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mflow .mf-flow,.mflow .mf-pulse,.mflow .mf-ring,.mflow .mf-ja,.mflow .loss{animation:none!important}
+  .mflow__now.is-in>*{animation:none}
+  .mflow.js .mf-p,.mflow.js .mf-wire,.mflow.js .mf-head,.mflow.js .mf-flow,.mflow.js .mf-noise,.mflow.js .mf-dnbar,.mflow.js .mf-bev .traj,.mflow.js .mf-bev .wpt{transition-duration:.2s!important;transition-delay:0s!important}
+  .mflow.js .mf-rise,.mflow.js .mf-pop{transform:none}
+}

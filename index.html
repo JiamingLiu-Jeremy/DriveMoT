@@ -3,117 +3,744 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>DriveMoT</title>
-  <meta name="description" content="DriveMoT: A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling. Project page coming soon.">
-  <meta name="color-scheme" content="light dark">
+  <title>DriveMoT: A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling</title>
+  <meta name="description" content="DriveMoT: A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling.">
+  <meta name="keywords" content="World Action Model, World Model, Autonomous Driving, Mixture of Transformers, Visual Expert, DINOv3, Metric Depth, End-to-End Planning, NAVSIM">
+  <meta name="theme-color" content="#0b0d11">
+  <meta name="color-scheme" content="dark light">
   <script>
+    /* the theme before the first paint: ?theme=light or ?theme=dark for this view, else the visitor's last choice, else dark */
     (function (root) {
-      var m = /[?&]theme=(light|dark)(?:&|$)/.exec(location.search);
-      if (m) root.setAttribute("data-theme", m[1]);
+      var m = /[?&]theme=(light|dark)(?:&|$)/.exec(location.search), t = m ? m[1] : null;
+      if (!t) { try { t = localStorage.getItem("drivemot-theme"); } catch (e) { t = null; } }
+      root.setAttribute("data-theme", t === "light" ? "light" : "dark");
     })(document.documentElement);
   </script>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --panel: #f6f7f9;
-      --line: rgba(15, 23, 42, .12);
-      --line-2: rgba(15, 23, 42, .22);
-      --text: #0d1117;
-      --text-2: #3b4250;
-      --text-3: #545c6a;
-      --accent: #07744b;
-      color-scheme: light;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0b0d11;
-        --panel: #13161c;
-        --line: rgba(255, 255, 255, .10);
-        --line-2: rgba(255, 255, 255, .18);
-        --text: #f2f4f8;
-        --text-2: #b6bdc9;
-        --text-3: #9aa2b1;
-        --accent: #3ddc97;
-        color-scheme: dark;
-      }
-    }
-    :root[data-theme="dark"] {
-      --bg: #0b0d11;
-      --panel: #13161c;
-      --line: rgba(255, 255, 255, .10);
-      --line-2: rgba(255, 255, 255, .18);
-      --text: #f2f4f8;
-      --text-2: #b6bdc9;
-      --text-3: #9aa2b1;
-      --accent: #3ddc97;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      display: grid;
-      place-items: center;
-      margin: 0;
-      padding: 24px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    main {
-      width: min(100%, 960px);
-      padding: clamp(56px, 12vh, 120px) clamp(20px, 5vw, 64px);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      background: var(--panel);
-      text-align: center;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(3.2rem, 10vw, 6.2rem);
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: -.04em;
-    }
-    h1 span { color: var(--accent); }
-    .subtitle {
-      max-width: 780px;
-      margin: 18px auto 0;
-      color: var(--text-2);
-      font-size: clamp(1.05rem, 2.3vw, 1.5rem);
-      font-weight: 500;
-      line-height: 1.3;
-      letter-spacing: -.012em;
-      text-wrap: balance;
-    }
-    .soon {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 44px;
-      margin: 36px 0 0;
-      padding: 0 20px;
-      border: 1px solid var(--line-2);
-      border-radius: 999px;
-      color: var(--text-3);
-      font-size: .95rem;
-      font-weight: 500;
-    }
-    .soon small {
-      color: var(--accent);
-      font-size: .68rem;
-      font-weight: 600;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="./static/css/style.css?v=20261211a">
+  <link rel="stylesheet" href="./static/css/method.css?v=20261211a">
+  <script defer src="./static/js/page.js?v=20261211a"></script>
+  <script defer src="./static/js/method.js?v=20261211a"></script>
 </head>
 <body>
-  <main>
-    <h1>Drive<span>MoT</span></h1>
-    <p class="subtitle">A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling</p>
-    <p class="soon">Project page <small>coming soon</small></p>
-  </main>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="DriveMoT, back to the top">Drive<span>MoT</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#futures">Future predictions</a>
+      <a href="#navsim">NAVSIM</a>
+      <a href="#nuscenes">nuScenes</a>
+      <a href="#robustness">Robustness</a>
+      <a href="#scaling">Scaling</a>
+      <a href="#citation">Citation</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme" title="Switch to the light theme">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.35 5.35l1.5 1.5M17.15 17.15l1.5 1.5M5.35 18.65l1.5-1.5M17.15 6.85l1.5-1.5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.9A7.9 7.9 0 0 1 9.1 4.4a7.9 7.9 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-card">
+    <video class="hero-bg" data-loop="backdrop" src="static/videos/hero-backdrop.mp4?v=20261203l" poster="static/videos/hero-backdrop-poster.jpg?v=20261203l" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <div class="hero-body">
+      <h1 class="title">Drive<span>MoT</span></h1>
+      <p class="subtitle">A Mixture of Transformers with Plug-in Visual Experts for Driving World Action Modeling</p>
+
+      <p class="authors">
+        <span><a href="https://jiamingliu-jeremy.github.io/" target="_blank" rel="noopener">Jiaming Liu</a><sup>1</sup></span>
+        <span><a href="https://scholar.google.com/citations?user=2A79H_UAAAAJ&amp;hl=zh-CN" target="_blank" rel="noopener">Xin Ye</a><sup>1</sup></span>
+        <span><a href="https://scholar.google.com/citations?hl=en&amp;user=3yQFuR4AAAAJ" target="_blank" rel="noopener">Philip Jacobson</a><sup>1</sup></span>
+        <span><a href="https://sungheonpark.github.io/" target="_blank" rel="noopener">Sungheon Park</a><sup>1</sup></span>
+        <span><a href="https://liammerino.dev/about" target="_blank" rel="noopener">Liam Merino</a><sup>1</sup></span>
+        <span><a href="https://scholar.google.com/citations?user=G9A7qFcAAAAJ&amp;hl=en" target="_blank" rel="noopener">Zhen Li</a><sup>1</sup></span>
+        <span><a href="https://scholar.google.com/citations?user=EGvrjj4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Yimeng Zhang</a><sup>1</sup></span>
+        <span><a href="https://byaman14.github.io/" target="_blank" rel="noopener">Burhan Yaman</a><sup>1,&Dagger;</sup></span>
+      </p>
+      <p class="affiliations"><span><sup>1</sup>Uber AV Labs</span><span><sup>&Dagger;</sup>Project lead</span></p>
+
+      <nav class="actions" aria-label="Paper links">
+        <a class="pill" href="https://arxiv.org/pdf/2612.12541" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          Paper
+        </a>
+        <a class="pill" href="https://arxiv.org/abs/2612.12541" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8M10 12h4"/></svg>
+          arXiv
+        </a>
+        <span class="pill soon" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>
+          Code <small>soon</small>
+        </span>
+        <a class="pill" href="#citation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4C6 4 5 5 5 7v2c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v2c0 2-1 3-3 3"/></svg>
+          BibTeX
+        </a>
+      </nav>
+    </div>
+    <a class="hero-scroll" href="#overview" aria-label="Scroll to the overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
+  </div>
+</section>
+
+<main>
+
+<section class="section" id="overview">
+  <div class="section-inner">
+    <p class="eyebrow">Abstract</p>
+    <h2>A plug-in visual expert for driving world action models. <span class="accent">Needed only during training.</span></h2>
+    <div class="prose">
+      <p>
+        Despite the promising results of world action models (WAMs) for planning in autonomous driving, their training objectives mainly target the generated video and trajectories. The semantic and geometric content of their intermediate features, which is crucial for planning, typically receives no direct supervision. We introduce <strong>DriveMoT</strong>, a unified framework that efficiently incorporates additional visual supervision into planning-oriented WAMs. Its mixture-of-transformers (MoT) backbone jointly denoises future video latents and ego trajectories. A plug-in visual expert explicitly supervises the future representations used for planning with the outputs of a frozen teacher, either DINOv3 features or metric depth. Because the backbone never reads the visual expert, such an expert is needed only during training. It can be omitted at inference without introducing any planning latency. Under matched NAVSIM-only training conditions, both instantiations improve planning on NAVSIM and NAVSIM-v2. On <code>navhard</code>, DriveMoT-DINO reaches 41.0 EPDMS, 7.6% above the strongest compared driving WAM. Scaling to 1,000 additional hours of driving videos without human annotations or trajectory supervision further raises this score by 7.1% to 43.9. Further evaluations demonstrate zero-shot planning on nuScenes and in closed-loop HUGSIM driving, as well as robust planning under visual corruptions.
+      </p>
+    </div>
+    <ul class="cards" aria-label="Main results of DriveMoT-DINO">
+      <li class="card">
+        <a href="#navsim">
+          <span class="num">41.0<small>EPDMS</small></span>
+          <b>Two-stage planning on <code>navhard</code></b>
+          <span class="what">7.6% above the strongest compared driving WAM.</span>
+        </a>
+      </li>
+      <li class="card">
+        <a href="#scaling">
+          <span class="num">43.9<small>EPDMS</small></span>
+          <b>With 1,000 additional hours of driving videos</b>
+          <span class="what">Used without human annotations or trajectory supervision.</span>
+        </a>
+      </li>
+      <li class="card">
+        <a href="#navsim">
+          <span class="num">91.4<small>EPDMS</small></span>
+          <b>Planning on <code>navtest</code></b>
+          <span class="what">The highest EPDMS among the compared methods.</span>
+        </a>
+      </li>
+      <li class="card">
+        <a href="#closed-loop">
+          <span class="num">50.2<small>HD-Score</small></span>
+          <b>Zero-shot closed-loop driving in HUGSIM</b>
+          <span class="what">Up from 48.3 for DriveMoT-Base, without HUGSIM fine-tuning.</span>
+        </a>
+      </li>
+    </ul>
+    <p class="cards-note">All four scores are those of DriveMoT-DINO.</p>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="section-inner">
+    <p class="eyebrow">Method</p>
+    <h2>Supervise the future states, <span class="accent">then omit the expert.</span></h2>
+    <p class="lede">A plug-in visual expert supervises the future states of a video&ndash;action MoT and can be omitted at inference.</p>
+<!-- BEGIN method-flow -->
+<!-- Generated by tools/build_method_flow.py. Edit the script, then run it again. -->
+<div class="mflow" data-method-flow data-step="1" data-phase="0" data-target="dino" tabindex="0" role="group" aria-roledescription="step-by-step diagram" aria-label="DriveMoT method flow in six steps" style="--mf-aspect:1.7;--mf-canvas:1112/576" data-flow='{"dur":[4800,6600,4800,5400,8200,5000],"phases":[[0,1700],[0,1400,2600,3800],[0],[0],[0,3000,5400],[0]],"wide":{"1":[-6,105,812,477.6],"2":[-6,105,812,477.6],"3":[300,105,812,477.6],"4":[120,-4,992,583.5],"5":[120,-4,992,583.5],"6":[-12,-46,1136,668.2]},"narrow":{"1":[[0,120],[172,120]],"2":[[-30,120],[398,128,410],[398,128,410],[398,128,410]],"3":[[676,120]],"4":[[398,3.5,410]],"5":[[672,-14],[398,3.5,410],[672,-14]],"6":[[398,3.5,410]]},"narrowSize":[440,600]}'>
+  <div class="mflow__head"><span class="mflow__label">Method flow</span><div class="mflow__toggle"><span>Frozen teacher</span><span class="mflow__seg" role="group" aria-label="Teacher targets"><button type="button" data-target-btn="dino" aria-pressed="true">DINOv3 features</button><button type="button" data-target-btn="depth" aria-pressed="false">Metric depth</button></span></div></div>
+  <div class="mflow__stage">
+    <div class="mflow__now" aria-hidden="true"><span class="mflow__now-k">Step <span data-now-n>1</span> / 6</span><span class="mflow__now-t" data-now-t>Observe</span><span class="mflow__now-c" data-now-c>A frozen VAE encodes the observed frames into history tokens. The instruction conditions both experts, whereas the ego state conditions the action expert.</span></div>
+<svg class="mflow__svg" viewBox="0 0 1112 576" role="img" aria-labelledby="mf-title mf-desc" preserveAspectRatio="xMidYMid meet">
+<title id="mf-title">DriveMoT method flow</title>
+<desc id="mf-desc">A video expert and an action expert jointly denoise future video latents together with the ego trajectory in 30 blocks. A plug-in visual expert with future-indexed registers reads the states of five selected blocks, predicts the dense targets of a frozen teacher, and can be omitted at inference.</desc>
+<defs><pattern id="mf-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hz-bg" width="5" height="5" fill="#0b0d11" fill-opacity=".55"/><line class="hz-ln" x1="0" y1="0" x2="0" y2="5" stroke="#fff" stroke-opacity=".75" stroke-width="2"/></pattern><g id="mf-snow" stroke-width="1.6" stroke-linecap="round"><path d="M0 -6.5V6.5M-5.6 -3.25L5.6 3.25M-5.6 3.25L5.6 -3.25"/></g></defs>
+<g class="mf-p mf-shell" data-s="4" data-f="4,5" data-ghost="6" style="--d:550ms"><rect x="410" y="12" width="690" height="248" rx="20" class="band" data-band="378,690"/><text x="426" y="42" class="tt c-vis-x">Plug-in visual expert</text></g>
+<g class="mf-p" data-s="1" data-p="1"><rect x="410" y="296" width="378" height="258" rx="18" class="mot"/><text x="424" y="540" class="tt">Video&ndash;action MoT</text><text x="774" y="540" class="ts" text-anchor="end">30 blocks</text></g>
+<g class="mf-p mf-rise" data-s="1" data-p="1" style="--d:150ms"><rect x="420" y="306" width="358" height="64" rx="12" class="lane c-video-b"/><text x="434" y="335" class="tl c-video-x">Video</text><text x="434" y="352" class="tl c-video-x">expert</text><circle cx="494" cy="338" r="1.9" class="c-video-f"/><circle cx="502" cy="338" r="1.9" class="c-video-f"/><circle cx="510" cy="338" r="1.9" class="c-video-f"/><circle cx="750" cy="338" r="1.9" class="c-video-f"/><circle cx="758" cy="338" r="1.9" class="c-video-f"/><circle cx="766" cy="338" r="1.9" class="c-video-f"/></g>
+<g class="mf-p mf-rise" data-s="1" data-p="1" style="--d:250ms"><rect x="420" y="450" width="358" height="64" rx="12" class="lane c-action-b"/><text x="434" y="479" class="tl c-action-x">Action</text><text x="434" y="496" class="tl c-action-x">expert</text><circle cx="494" cy="482" r="1.9" class="c-action-f"/><circle cx="502" cy="482" r="1.9" class="c-action-f"/><circle cx="510" cy="482" r="1.9" class="c-action-f"/><circle cx="750" cy="482" r="1.9" class="c-action-f"/><circle cx="758" cy="482" r="1.9" class="c-action-f"/><circle cx="766" cy="482" r="1.9" class="c-action-f"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:300ms"><path class="mf-wire c-neutral-s" pathLength="1" d="M157 338 L176 338"/><polygon class="mf-head c-neutral-f" points="182,338 172,342.6 172,333.4"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:380ms"><path class="mf-wire c-text-s" pathLength="1" d="M157 410 L176 410"/><polygon class="mf-head c-text-f" points="182,410 172,414.6 172,405.4"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:460ms"><path class="mf-wire c-neutral-s" pathLength="1" d="M157 482 L176 482"/><polygon class="mf-head c-neutral-f" points="182,482 172,486.6 172,477.4"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:800ms"><path class="mf-wire c-video-s" pathLength="1" d="M266 338 L338 338"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:900ms"><path class="mf-wire c-action-s" pathLength="1" d="M266 482 L338 482"/></g>
+<g class="mf-p" data-s="1" data-p="1" data-f="1,2,6" style="--d:500ms"><path class="mf-wire c-video-s" pathLength="1" d="M338 338 L414 338"/><polygon class="mf-head c-video-f" points="420,338 410,342.6 410,333.4"/><path class="mf-flow c-video-l" d="M266 338 L420 338"/></g>
+<g class="mf-p" data-s="1" data-p="1" data-f="1,2,6" style="--d:600ms"><path class="mf-wire c-action-s" pathLength="1" d="M338 482 L414 482"/><polygon class="mf-head c-action-f" points="420,482 410,486.6 410,477.4"/><path class="mf-flow c-action-l" d="M266 482 L420 482"/></g>
+<g class="mf-p" data-s="1" data-p="1" data-f="1,2,6" style="--d:800ms;--w:.5s"><path class="mf-wire c-text-s" pathLength="1" d="M266 410 L438 410"/><path class="mf-flow c-text-l" d="M266 410 L438 410"/></g>
+<g class="mf-p" data-s="1" data-p="1" data-f="1,2,6" style="--d:1250ms;--w:.3s"><path class="mf-wire c-text-s" pathLength="1" d="M438 410 L438 376"/><polygon class="mf-head c-text-f" points="438,370 442.6,380 433.4,380"/><path class="mf-flow c-text-l" d="M438 410 L438 370"/><path class="mf-wire c-text-s" pathLength="1" d="M438 410 L438 444"/><polygon class="mf-head c-text-f" points="438,450 433.4,440 442.6,440"/><path class="mf-flow c-text-l" d="M438 410 L438 450"/><circle cx="438" cy="410" r="3" class="c-text-f"/></g>
+<g class="mf-p" data-s="2" data-f="2,6" style="--d:150ms;--w:.6s"><path class="mf-wire c-action-s" pathLength="1" d="M157 546 L224 546 L224 514"/><polygon class="mf-head c-action-f" points="224,508 228.6,518 219.4,518"/></g>
+<g class="mf-p mf-fwd" data-s="1" data-p="1" data-ghost="1" style="--d:400ms"><path class="mf-wire c-video-s" pathLength="1" d="M516 338 L744 338"/><path class="mf-flow c-video-l" d="M516 338 L744 338"/></g>
+<g class="mf-p mf-fwd" data-s="1" data-p="1" data-ghost="1" style="--d:400ms"><path class="mf-wire c-action-s" pathLength="1" d="M516 482 L744 482"/><path class="mf-flow c-action-l" d="M516 482 L744 482"/></g>
+<g class="mf-p" data-s="3" data-f="3,6"><path class="mf-wire c-video-s" pathLength="1" d="M772 338 L802 338"/><polygon class="mf-head c-video-f" points="808,338 798,342.6 798,333.4"/><path class="mf-flow c-video-l" d="M772 338 L808 338"/></g>
+<g class="mf-p" data-s="3" data-f="3,6" style="--d:550ms"><path class="mf-wire c-video-s" pathLength="1" d="M892 338 L906 338"/><polygon class="mf-head c-video-f" points="912,338 902,342.6 902,333.4"/></g>
+<g class="mf-p" data-s="3" data-f="3,6" style="--d:300ms;--w:.7s"><path class="mf-wire c-action-s" pathLength="1" d="M772 482 L906 482"/><polygon class="mf-head c-action-f" points="912,482 902,486.6 902,477.4"/><path class="mf-flow c-action-l" d="M772 482 L912 482"/></g>
+<g class="mf-p mf-ja" data-s="2" data-f="2,6" style="--d:700ms;--i:0"><path class="mf-wire c-ja-s" pathLength="1" d="M534 379 L534 441"/><polygon class="mf-head c-ja-f" points="534,447 529.4,437 538.6,437"/><polygon class="mf-head c-ja-f" points="534,373 538.6,383 529.4,383"/></g>
+<g class="mf-p mf-ja" data-s="2" data-f="2,6" style="--d:760ms;--i:1"><path class="mf-wire c-ja-s" pathLength="1" d="M578 379 L578 441"/><polygon class="mf-head c-ja-f" points="578,447 573.4,437 582.6,437"/><polygon class="mf-head c-ja-f" points="578,373 582.6,383 573.4,383"/></g>
+<g class="mf-p mf-ja" data-s="2" data-f="2,6" style="--d:820ms;--i:2"><path class="mf-wire c-ja-s" pathLength="1" d="M622 379 L622 441"/><polygon class="mf-head c-ja-f" points="622,447 617.4,437 626.6,437"/><polygon class="mf-head c-ja-f" points="622,373 626.6,383 617.4,383"/></g>
+<g class="mf-p mf-ja" data-s="2" data-f="2,6" style="--d:880ms;--i:3"><path class="mf-wire c-ja-s" pathLength="1" d="M666 379 L666 441"/><polygon class="mf-head c-ja-f" points="666,447 661.4,437 670.6,437"/><polygon class="mf-head c-ja-f" points="666,373 670.6,383 661.4,383"/></g>
+<g class="mf-p mf-ja" data-s="2" data-f="2,6" style="--d:940ms;--i:4"><path class="mf-wire c-ja-s" pathLength="1" d="M710 379 L710 441"/><polygon class="mf-head c-ja-f" points="710,447 705.4,437 714.6,437"/><polygon class="mf-head c-ja-f" points="710,373 714.6,383 705.4,383"/></g>
+<g class="mf-p" data-s="2" data-f="2,6" style="--d:900ms"><text x="522" y="406" class="tk c-ja-x" text-anchor="end">joint</text><text x="522" y="423" class="tk c-ja-x" text-anchor="end">attention</text></g>
+<g class="mf-p mf-tap mf-fwd" data-s="4" data-f="4,5" data-off="6" style="--d:1850ms;--w:.75s"><path class="mf-wire c-vis-s" pathLength="1" d="M556 482 L556 230"/><polygon class="mf-head c-vis-f" points="556,224 560.6,234 551.4,234"/><path class="mf-flow c-vis-l" d="M556 482 L556 224"/></g>
+<g class="mf-p mf-tap mf-fwd" data-s="4" data-f="4,5" data-off="6" style="--d:1990ms;--w:.75s"><path class="mf-wire c-vis-s" pathLength="1" d="M600 482 L600 230"/><polygon class="mf-head c-vis-f" points="600,224 604.6,234 595.4,234"/><path class="mf-flow c-vis-l" d="M600 482 L600 224"/></g>
+<g class="mf-p mf-tap mf-fwd" data-s="4" data-f="4,5" data-off="6" style="--d:2130ms;--w:.75s"><path class="mf-wire c-vis-s" pathLength="1" d="M644 482 L644 230"/><polygon class="mf-head c-vis-f" points="644,224 648.6,234 639.4,234"/><path class="mf-flow c-vis-l" d="M644 482 L644 224"/></g>
+<g class="mf-p mf-tap mf-fwd" data-s="4" data-f="4,5" data-off="6" style="--d:2270ms;--w:.75s"><path class="mf-wire c-vis-s" pathLength="1" d="M688 482 L688 230"/><polygon class="mf-head c-vis-f" points="688,224 692.6,234 683.4,234"/><path class="mf-flow c-vis-l" d="M688 482 L688 224"/></g>
+<g class="mf-p mf-tap mf-fwd" data-s="4" data-f="4,5" data-off="6" style="--d:2410ms;--w:.75s"><path class="mf-wire c-vis-s" pathLength="1" d="M732 482 L732 230"/><polygon class="mf-head c-vis-f" points="732,224 736.6,234 727.4,234"/><path class="mf-flow c-vis-l" d="M732 482 L732 224"/></g>
+<g class="mf-p mf-fwd" data-s="4" data-f="4,5" data-off="6" style="--d:1250ms"><path class="mf-wire c-vis-s" pathLength="1" d="M496 202 L535 202"/><polygon class="mf-head c-vis-f" points="541,202 531,206.6 531,197.4"/><path class="mf-wire c-vis-s" pathLength="1" d="M571 202 L585 202"/><path class="mf-wire c-vis-s" pathLength="1" d="M615 202 L629 202"/><path class="mf-wire c-vis-s" pathLength="1" d="M659 202 L673 202"/><path class="mf-wire c-vis-s" pathLength="1" d="M703 202 L717 202"/><path class="mf-flow c-vis-l" d="M496 202 L747 202"/></g>
+<g class="mf-p mf-fwd" data-s="5" data-f="5" data-off="6" style="--d:300ms"><path class="mf-wire c-vis-s" pathLength="1" d="M747 202 L790 202"/><polygon class="mf-head c-vis-f" points="796,202 786,206.6 786,197.4"/><path class="mf-flow c-vis-l" d="M747 202 L796 202"/></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:750ms"><path class="mf-wire c-vis-s" pathLength="1" d="M892 202 L906 202"/><polygon class="mf-head c-vis-f" points="912,202 902,206.6 902,197.4"/></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:1100ms"><path class="mf-wire c-neutral-s" pathLength="1" d="M774 88 L790 88"/><polygon class="mf-head c-neutral-f" points="796,88 786,92.6 786,83.4"/></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:1500ms"><path class="mf-wire c-neutral-s" pathLength="1" d="M892 88 L906 88"/><polygon class="mf-head c-neutral-f" points="912,88 902,92.6 902,83.4"/></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:2100ms;--w:.3s"><path class="mf-wire c-neutral-s" pathLength="1" d="M999 113.5 L999 124"/><polygon class="mf-head c-neutral-f" points="999,130 994.4,120 1003.6,120"/><path class="mf-wire c-neutral-s" pathLength="1" d="M999 176.5 L999 166"/><polygon class="mf-head c-neutral-f" points="999,160 1003.6,170 994.4,170"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:150ms"><path class="mf-flow c-grad-l" d="M999 160 L999 176.5"/><path class="mf-flow c-grad-l" d="M912 202 L892 202"/><path class="mf-flow c-grad-l" d="M796 202 L496 202"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:980ms"><path class="mf-flow c-grad-l" d="M556 224 L556 482"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:910ms"><path class="mf-flow c-grad-l" d="M600 224 L600 482"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:840ms"><path class="mf-flow c-grad-l" d="M644 224 L644 482"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:770ms"><path class="mf-flow c-grad-l" d="M688 224 L688 482"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:700ms"><path class="mf-flow c-grad-l" d="M732 224 L732 482"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1250ms"><path class="mf-flow c-grad-l" d="M732 338 L516 338"/></g>
+<g class="mf-p mf-g" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1250ms"><path class="mf-flow c-grad-l" d="M732 482 L516 482"/></g>
+<g class="mf-p mf-rise" data-s="1" data-f="1,2,6"><clipPath id="mfc1"><rect x="40" y="300" width="114" height="64" rx="6"/></clipPath><image href="static/images/method/observed-3.jpg" x="40" y="300" width="114" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc1)"/><rect x="40" y="300" width="114" height="64" rx="6" class="imgb"/><clipPath id="mfc2"><rect x="26" y="306" width="114" height="64" rx="6"/></clipPath><image href="static/images/method/observed-4.jpg" x="26" y="306" width="114" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc2)"/><rect x="26" y="306" width="114" height="64" rx="6" class="imgb"/><clipPath id="mfc3"><rect x="12" y="312" width="114" height="64" rx="6"/></clipPath><image href="static/images/method/observed-5.jpg" x="12" y="312" width="114" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc3)"/><rect x="12" y="312" width="114" height="64" rx="6" class="imgb"/><text x="12" y="290" class="t">Observed frames</text></g>
+<g class="mf-p mf-rise" data-s="1" data-f="1,2,6" style="--d:100ms"><rect x="12" y="387" width="142" height="46" rx="14" class="chip chip-x"/><text x="83" y="406" class="tb" text-anchor="middle">Instruction</text><text x="83" y="424" class="ts" text-anchor="middle">command, speed</text></g>
+<g class="mf-p mf-rise" data-s="1" data-f="1,2,6" style="--d:200ms"><rect x="12" y="466" width="142" height="32" rx="16" class="chip"/><text x="83" y="487.5" class="tb" text-anchor="middle">Ego state</text></g>
+<g class="mf-p mf-rise" data-s="2" data-f="2,6"><rect x="12" y="530" width="142" height="32" rx="16" class="chip chip-a"/><text x="83" y="551.5" class="tb" text-anchor="middle">Noisy trajectory</text></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:350ms"><rect x="182" y="312" width="84" height="52" rx="9" class="bx"/><text x="224" y="334" class="tb" text-anchor="middle">VAE</text><text x="224" y="353" class="tb" text-anchor="middle">encoder</text><g transform="translate(266 312)"><circle r="10" class="badge"/><use href="#mf-snow" class="snow"/></g></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:420ms"><rect x="182" y="384" width="84" height="52" rx="9" class="bx"/><text x="224" y="406" class="tb" text-anchor="middle">Text</text><text x="224" y="425" class="tb" text-anchor="middle">encoder</text><g transform="translate(266 384)"><circle r="10" class="badge"/><use href="#mf-snow" class="snow"/></g></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" style="--d:490ms"><rect x="182" y="456" width="84" height="52" rx="9" class="bx"/><text x="224" y="478" class="tb" text-anchor="middle">MLP</text><text x="224" y="497" class="tb" text-anchor="middle">embed</text></g>
+<g class="mf-p mf-pop" data-s="1" data-f="1,2,6" style="--d:950ms"><rect x="284" y="331" width="14" height="14" rx="3.5" class="tok c-video-f"/></g>
+<g class="mf-p mf-pop" data-s="1" data-f="1,2,6" style="--d:1010ms"><rect x="302" y="331" width="14" height="14" rx="3.5" class="tok c-video-f"/></g>
+<g class="mf-p mf-pop" data-s="1" data-f="1,2,6" style="--d:1070ms"><rect x="320" y="331" width="14" height="14" rx="3.5" class="tok c-video-f"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" data-off="3" style="--d:1100ms"><text x="284" y="368" class="tk">history tokens</text></g>
+<g class="mf-p mf-pop" data-s="1" data-f="1,2,6" style="--d:1050ms"><rect x="284" y="475" width="14" height="14" rx="3.5" class="tok c-action-f"/></g>
+<g class="mf-p" data-s="1" data-f="1,2,6" data-off="3" style="--d:1150ms"><text x="284" y="512" class="tk">ego-state token</text></g>
+<g class="mf-p mf-pop" data-s="2" data-f="2,6" style="--d:300ms"><rect x="346" y="331" width="14" height="14" rx="3.5" class="tok c-video-f"/><rect x="346" y="331" width="14" height="14" rx="3.5" class="hatch"/></g>
+<g class="mf-p mf-pop" data-s="2" data-f="2,6" style="--d:500ms"><rect x="346" y="475" width="14" height="14" rx="3.5" class="tok c-action-f"/><rect x="346" y="475" width="14" height="14" rx="3.5" class="hatch"/></g>
+<g class="mf-p mf-pop" data-s="2" data-f="2,6" style="--d:360ms"><rect x="364" y="331" width="14" height="14" rx="3.5" class="tok c-video-f"/><rect x="364" y="331" width="14" height="14" rx="3.5" class="hatch"/></g>
+<g class="mf-p mf-pop" data-s="2" data-f="2,6" style="--d:560ms"><rect x="364" y="475" width="14" height="14" rx="3.5" class="tok c-action-f"/><rect x="364" y="475" width="14" height="14" rx="3.5" class="hatch"/></g>
+<g class="mf-p mf-pop" data-s="2" data-f="2,6" style="--d:420ms"><rect x="382" y="331" width="14" height="14" rx="3.5" class="tok c-video-f"/><rect x="382" y="331" width="14" height="14" rx="3.5" class="hatch"/></g>
+<g class="mf-p mf-pop" data-s="2" data-f="2,6" style="--d:620ms"><rect x="382" y="475" width="14" height="14" rx="3.5" class="tok c-action-f"/><rect x="382" y="475" width="14" height="14" rx="3.5" class="hatch"/></g>
+<g class="mf-p" data-s="2" data-f="2,6" data-off="3" style="--d:450ms"><text x="398" y="306" class="tk" text-anchor="end">noisy future</text><text x="398" y="323" class="tk" text-anchor="end">latents</text></g>
+<g class="mf-p" data-s="2" data-f="2,6" data-off="3" style="--d:650ms"><text x="398" y="467" class="tk" text-anchor="end">noisy waypoints</text></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:400ms;--i:0"><rect x="524" y="316" width="20" height="44" rx="6" class="mf-cell c-video-c"/><rect x="524" y="316" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="524" y="316" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1770ms"><rect x="520.5" y="312.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:450ms;--i:1"><rect x="568" y="316" width="20" height="44" rx="6" class="mf-cell c-video-c"/><rect x="568" y="316" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="568" y="316" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1690ms"><rect x="564.5" y="312.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:500ms;--i:2"><rect x="612" y="316" width="20" height="44" rx="6" class="mf-cell c-video-c"/><rect x="612" y="316" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="612" y="316" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1610ms"><rect x="608.5" y="312.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:550ms;--i:3"><rect x="656" y="316" width="20" height="44" rx="6" class="mf-cell c-video-c"/><rect x="656" y="316" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="656" y="316" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1530ms"><rect x="652.5" y="312.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:600ms;--i:4"><rect x="700" y="316" width="20" height="44" rx="6" class="mf-cell c-video-c"/><rect x="700" y="316" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="700" y="316" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1450ms"><rect x="696.5" y="312.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:400ms;--i:0"><rect x="524" y="460" width="20" height="44" rx="6" class="mf-cell c-action-c"/><rect x="524" y="460" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="524" y="460" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1770ms"><rect x="520.5" y="456.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:450ms;--i:1"><rect x="568" y="460" width="20" height="44" rx="6" class="mf-cell c-action-c"/><rect x="568" y="460" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="568" y="460" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1690ms"><rect x="564.5" y="456.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:500ms;--i:2"><rect x="612" y="460" width="20" height="44" rx="6" class="mf-cell c-action-c"/><rect x="612" y="460" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="612" y="460" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1610ms"><rect x="608.5" y="456.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:550ms;--i:3"><rect x="656" y="460" width="20" height="44" rx="6" class="mf-cell c-action-c"/><rect x="656" y="460" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="656" y="460" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1530ms"><rect x="652.5" y="456.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p mf-cellg" data-s="1" data-p="1" data-ghost="1" style="--d:600ms;--i:4"><rect x="700" y="460" width="20" height="44" rx="6" class="mf-cell c-action-c"/><rect x="700" y="460" width="20" height="44" rx="6" class="mf-noise hatch"/><rect x="700" y="460" width="20" height="44" rx="6" class="mf-pulse"/></g>
+<g class="mf-p" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:1450ms"><rect x="696.5" y="456.5" width="27" height="51" rx="8.5" class="mf-ring"/></g>
+<g class="mf-p" data-s="4" data-f="4,5" data-off="6" style="--d:1850ms"><circle cx="556" cy="338" r="4.2" class="tapdot"/><circle cx="556" cy="482" r="4.2" class="tapdot"/></g>
+<g class="mf-p" data-s="4" data-f="4,5" data-off="6" style="--d:1990ms"><circle cx="600" cy="338" r="4.2" class="tapdot"/><circle cx="600" cy="482" r="4.2" class="tapdot"/></g>
+<g class="mf-p" data-s="4" data-f="4,5" data-off="6" style="--d:2130ms"><circle cx="644" cy="338" r="4.2" class="tapdot"/><circle cx="644" cy="482" r="4.2" class="tapdot"/></g>
+<g class="mf-p" data-s="4" data-f="4,5" data-off="6" style="--d:2270ms"><circle cx="688" cy="338" r="4.2" class="tapdot"/><circle cx="688" cy="482" r="4.2" class="tapdot"/></g>
+<g class="mf-p" data-s="4" data-f="4,5" data-off="6" style="--d:2410ms"><circle cx="732" cy="338" r="4.2" class="tapdot"/><circle cx="732" cy="482" r="4.2" class="tapdot"/></g>
+<g class="mf-p" data-s="2" data-p="1" data-only="2"><rect x="640" y="262" width="148" height="26" rx="13" class="dn"/><text x="654" y="280" class="tdn">denoising</text><rect x="728" y="272" width="46" height="6" rx="3" class="dnbg"/><rect x="728" y="272" width="46" height="6" rx="3" class="mf-dnbar"/></g>
+<g class="mf-p" data-s="3" data-f="3,6" style="--d:250ms"><rect x="808" y="312" width="84" height="52" rx="9" class="bx"/><text x="850" y="334" class="tb" text-anchor="middle">VAE</text><text x="850" y="353" class="tb" text-anchor="middle">decoder</text><g transform="translate(892 312)"><circle r="10" class="badge"/><use href="#mf-snow" class="snow"/></g></g>
+<g class="mf-p" data-s="3" data-f="3,6" style="--d:700ms"><text x="912" y="279" class="t">Future video</text></g>
+<g class="mf-p mf-rise" data-s="3" data-f="3,6" style="--d:800ms"><clipPath id="mfc4"><rect x="912" y="288" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/generated-2.jpg" x="912" y="288" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc4)"/><rect x="912" y="288" width="84" height="47" rx="5" class="imgb"/><rect x="915" y="316" width="36" height="16" rx="4" class="tagbg"/><text x="933" y="328" class="tag" text-anchor="middle">+1 s</text></g>
+<g class="mf-p mf-rise" data-s="3" data-f="3,6" style="--d:960ms"><clipPath id="mfc5"><rect x="1002" y="288" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/generated-4.jpg" x="1002" y="288" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc5)"/><rect x="1002" y="288" width="84" height="47" rx="5" class="imgb"/><rect x="1005" y="316" width="36" height="16" rx="4" class="tagbg"/><text x="1023" y="328" class="tag" text-anchor="middle">+2 s</text></g>
+<g class="mf-p mf-rise" data-s="3" data-f="3,6" style="--d:1120ms"><clipPath id="mfc6"><rect x="912" y="341" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/generated-6.jpg" x="912" y="341" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc6)"/><rect x="912" y="341" width="84" height="47" rx="5" class="imgb"/><rect x="915" y="369" width="36" height="16" rx="4" class="tagbg"/><text x="933" y="381" class="tag" text-anchor="middle">+3 s</text></g>
+<g class="mf-p mf-rise" data-s="3" data-f="3,6" style="--d:1280ms"><clipPath id="mfc7"><rect x="1002" y="341" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/generated-8.jpg" x="1002" y="341" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc7)"/><rect x="1002" y="341" width="84" height="47" rx="5" class="imgb"/><rect x="1005" y="369" width="36" height="16" rx="4" class="tagbg"/><text x="1023" y="381" class="tag" text-anchor="middle">+4 s</text></g>
+<g class="mf-p mf-rise mf-bev" data-s="3" data-f="3,6" style="--d:800ms"><clipPath id="mfc8"><rect x="912" y="423" width="174" height="118" rx="8"/></clipPath><rect x="912" y="423" width="174" height="118" rx="8" class="bev"/><g clip-path="url(#mfc8)"><path class="road" d="M1044.1 560.9 A134 134 0 0 0 936.3 401"/><path class="road" d="M994.8 559.6 A86 86 0 0 0 916 447.1"/></g><path class="traj" pathLength="1" d="M1022.4 521.5 A110 110 0 0 0 954.2 431"/><circle cx="1020.6" cy="510.1" r="3.6" class="wpt" style="--i:0"/><circle cx="1016.4" cy="495.4" r="3.6" class="wpt" style="--i:1"/><circle cx="1010.1" cy="481.4" r="3.6" class="wpt" style="--i:2"/><circle cx="1002" cy="468.3" r="3.6" class="wpt" style="--i:3"/><circle cx="992.1" cy="456.6" r="3.6" class="wpt" style="--i:4"/><circle cx="980.7" cy="446.3" r="3.6" class="wpt" style="--i:5"/><circle cx="968" cy="437.7" r="3.6" class="wpt" style="--i:6"/><circle cx="954.2" cy="431" r="3.6" class="wpt" style="--i:7"/><rect x="-5" y="-9" width="10" height="18" rx="3" class="car" transform="translate(1022.8 527.2) rotate(-3)"/></g>
+<g class="mf-p" data-s="3" data-f="3,6" style="--d:900ms"><text x="912" y="414" class="t">Planned trajectory</text><text x="912" y="559" class="ts">8 waypoints over 4 s</text></g>
+<g class="mf-p mf-rise" data-s="4" data-f="4,5" data-off="6" style="--d:850ms"><rect x="442.5" y="178.5" width="51" height="35" rx="4" class="regbg"/><rect x="444" y="180" width="11" height="9.7" rx="2" class="reg r0"/><rect x="456" y="180" width="11" height="9.7" rx="2" class="reg r1"/><rect x="468" y="180" width="11" height="9.7" rx="2" class="reg r2"/><rect x="480" y="180" width="11" height="9.7" rx="2" class="reg r3"/><rect x="444" y="190.7" width="11" height="9.7" rx="2" class="reg r2"/><rect x="456" y="190.7" width="11" height="9.7" rx="2" class="reg r3"/><rect x="468" y="190.7" width="11" height="9.7" rx="2" class="reg r4"/><rect x="480" y="190.7" width="11" height="9.7" rx="2" class="reg r0"/><rect x="444" y="201.3" width="11" height="9.7" rx="2" class="reg r4"/><rect x="456" y="201.3" width="11" height="9.7" rx="2" class="reg r0"/><rect x="468" y="201.3" width="11" height="9.7" rx="2" class="reg r1"/><rect x="480" y="201.3" width="11" height="9.7" rx="2" class="reg r2"/><rect x="432.5" y="184.5" width="51" height="35" rx="4" class="regbg"/><rect x="434" y="186" width="11" height="9.7" rx="2" class="reg r1"/><rect x="446" y="186" width="11" height="9.7" rx="2" class="reg r2"/><rect x="458" y="186" width="11" height="9.7" rx="2" class="reg r3"/><rect x="470" y="186" width="11" height="9.7" rx="2" class="reg r4"/><rect x="434" y="196.7" width="11" height="9.7" rx="2" class="reg r3"/><rect x="446" y="196.7" width="11" height="9.7" rx="2" class="reg r4"/><rect x="458" y="196.7" width="11" height="9.7" rx="2" class="reg r0"/><rect x="470" y="196.7" width="11" height="9.7" rx="2" class="reg r1"/><rect x="434" y="207.3" width="11" height="9.7" rx="2" class="reg r0"/><rect x="446" y="207.3" width="11" height="9.7" rx="2" class="reg r1"/><rect x="458" y="207.3" width="11" height="9.7" rx="2" class="reg r2"/><rect x="470" y="207.3" width="11" height="9.7" rx="2" class="reg r3"/><rect x="422.5" y="190.5" width="51" height="35" rx="4" class="regbg"/><rect x="424" y="192" width="11" height="9.7" rx="2" class="reg r2"/><rect x="436" y="192" width="11" height="9.7" rx="2" class="reg r3"/><rect x="448" y="192" width="11" height="9.7" rx="2" class="reg r4"/><rect x="460" y="192" width="11" height="9.7" rx="2" class="reg r0"/><rect x="424" y="202.7" width="11" height="9.7" rx="2" class="reg r4"/><rect x="436" y="202.7" width="11" height="9.7" rx="2" class="reg r0"/><rect x="448" y="202.7" width="11" height="9.7" rx="2" class="reg r1"/><rect x="460" y="202.7" width="11" height="9.7" rx="2" class="reg r2"/><rect x="424" y="213.3" width="11" height="9.7" rx="2" class="reg r1"/><rect x="436" y="213.3" width="11" height="9.7" rx="2" class="reg r2"/><rect x="448" y="213.3" width="11" height="9.7" rx="2" class="reg r3"/><rect x="460" y="213.3" width="11" height="9.7" rx="2" class="reg r4"/><text x="424" y="114" class="t c-vis-x">Future-indexed</text><text x="424" y="132" class="t c-vis-x">registers</text><text x="424" y="150" class="ts">one grid per</text><text x="424" y="166" class="ts">future frame</text></g>
+<g class="mf-p" data-s="4" data-f="4,5" data-off="6" style="--d:1350ms"><text x="541" y="168" class="tk c-vis-x">5 expert blocks</text></g>
+<g class="mf-p mf-rise" data-s="4" data-f="4,5" data-off="6" style="--d:1350ms"><rect x="541" y="180" width="30" height="44" rx="7" class="ro"/></g>
+<g class="mf-p mf-rise" data-s="4" data-f="4,5" data-off="6" style="--d:1480ms"><rect x="585" y="180" width="30" height="44" rx="7" class="ro"/></g>
+<g class="mf-p mf-rise" data-s="4" data-f="4,5" data-off="6" style="--d:1610ms"><rect x="629" y="180" width="30" height="44" rx="7" class="ro"/></g>
+<g class="mf-p mf-rise" data-s="4" data-f="4,5" data-off="6" style="--d:1740ms"><rect x="673" y="180" width="30" height="44" rx="7" class="ro"/></g>
+<g class="mf-p mf-rise" data-s="4" data-f="4,5" data-off="6" style="--d:1870ms"><rect x="717" y="180" width="30" height="44" rx="7" class="ro"/></g>
+<g class="mf-p mf-sel" data-s="4" data-f="4,5" data-off="6" style="--d:2050ms"><text x="546" y="282" class="tk c-vis-x" text-anchor="end">5 selected blocks</text></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:450ms"><rect x="796" y="176" width="96" height="52" rx="9" class="bx bx-vis"/><text x="844" y="198" class="tb" text-anchor="middle">Prediction</text><text x="844" y="217" class="tb" text-anchor="middle">head</text></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:950ms"><g class="tg" data-tg="dino"><clipPath id="mfc9"><rect x="912" y="178.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/features-2.jpg" x="912" y="178.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc9)"/><rect x="912" y="178.5" width="84" height="47" rx="5" class="imgb"/><clipPath id="mfc10"><rect x="1002" y="178.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/features-8.jpg" x="1002" y="178.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc10)"/><rect x="1002" y="178.5" width="84" height="47" rx="5" class="imgb"/></g></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:950ms"><g class="tg" data-tg="depth"><clipPath id="mfc11"><rect x="912" y="178.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/depth-2.jpg" x="912" y="178.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc11)"/><rect x="912" y="178.5" width="84" height="47" rx="5" class="imgb"/><clipPath id="mfc12"><rect x="1002" y="178.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/depth-8.jpg" x="1002" y="178.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc12)"/><rect x="1002" y="178.5" width="84" height="47" rx="5" class="imgb"/></g></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:1000ms"><text x="999" y="243.5" class="tk c-vis-x" text-anchor="middle">predictions</text></g>
+<g class="mf-p mf-rise" data-s="5" data-f="5" data-off="6" style="--d:900ms"><clipPath id="mfc13"><rect x="700" y="65" width="70" height="39.4" rx="5"/></clipPath><image href="static/images/method/recorded-8.jpg" x="700" y="65" width="70" height="39.4" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc13)"/><rect x="700" y="65" width="70" height="39.4" rx="5" class="imgb"/><clipPath id="mfc14"><rect x="690" y="72" width="70" height="39.4" rx="5"/></clipPath><image href="static/images/method/recorded-2.jpg" x="690" y="72" width="70" height="39.4" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc14)"/><rect x="690" y="72" width="70" height="39.4" rx="5" class="imgb"/><text x="690" y="37" class="tk">recorded</text><text x="690" y="54" class="tk">future frames</text></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:1300ms"><rect x="796" y="62" width="96" height="52" rx="9" class="bx"/><text x="844" y="84" class="tb" text-anchor="middle">Frozen</text><text x="844" y="103" class="tb" text-anchor="middle">teacher</text><g transform="translate(892 62)"><circle r="10" class="badge"/><use href="#mf-snow" class="snow"/></g></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:1700ms"><g class="tg" data-tg="dino"><clipPath id="mfc15"><rect x="912" y="64.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/target-features-2.jpg" x="912" y="64.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc15)"/><rect x="912" y="64.5" width="84" height="47" rx="5" class="imgb"/><clipPath id="mfc16"><rect x="1002" y="64.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/target-features-8.jpg" x="1002" y="64.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc16)"/><rect x="1002" y="64.5" width="84" height="47" rx="5" class="imgb"/><text x="999" y="52" class="tk" text-anchor="middle">DINOv3 feature targets</text></g></g>
+<g class="mf-p" data-s="5" data-f="5" data-off="6" style="--d:1700ms"><g class="tg" data-tg="depth"><clipPath id="mfc17"><rect x="912" y="64.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/target-depth-2.jpg" x="912" y="64.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc17)"/><rect x="912" y="64.5" width="84" height="47" rx="5" class="imgb"/><clipPath id="mfc18"><rect x="1002" y="64.5" width="84" height="47" rx="5"/></clipPath><image href="static/images/method/target-depth-8.jpg" x="1002" y="64.5" width="84" height="47" preserveAspectRatio="xMidYMid slice" clip-path="url(#mfc18)"/><rect x="1002" y="64.5" width="84" height="47" rx="5" class="imgb"/><text x="999" y="52" class="tk" text-anchor="middle">Metric depth targets</text></g></g>
+<g class="mf-p mf-losspill" data-s="5" data-f="5" data-off="6" style="--d:2350ms"><rect x="967" y="130" width="64" height="30" rx="15" class="loss"/><text x="999" y="149" class="tb c-grad-x" text-anchor="middle">L<tspan font-size="12" dy="4">vis</tspan></text></g>
+<g class="mf-p mf-gradlabel" data-s="5" data-p="1" data-f="5" data-off="6" style="--d:300ms"><text x="744" y="282" class="tk c-grad-x">gradient of L<tspan font-size="11" dy="4">vis</tspan></text></g>
+<g class="mf-p mf-ghostlabel" data-s="6" style="--d:700ms"><text x="599" y="124" class="tghost" text-anchor="middle">Omitted at inference</text><text x="599" y="150" class="tk" text-anchor="middle">needed only during training</text></g>
+</svg>
+  </div>
+  <div class="mflow__ctl">
+    <ol class="mflow__chips" aria-label="Steps"><li><button type="button" class="mflow__chip" data-go="1" aria-label="Step 1: Observe"><span class="mflow__num">1</span><span class="mflow__word">Observe</span></button></li><li><button type="button" class="mflow__chip" data-go="2" aria-label="Step 2: Denoise jointly"><span class="mflow__num">2</span><span class="mflow__word">Denoise</span></button></li><li><button type="button" class="mflow__chip" data-go="3" aria-label="Step 3: Generate and plan"><span class="mflow__num">3</span><span class="mflow__word">Generate</span></button></li><li><button type="button" class="mflow__chip" data-go="4" aria-label="Step 4: Plug in a visual expert"><span class="mflow__num">4</span><span class="mflow__word">Plug in</span></button></li><li><button type="button" class="mflow__chip" data-go="5" aria-label="Step 5: Supervise with a frozen teacher"><span class="mflow__num">5</span><span class="mflow__word">Supervise</span></button></li><li><button type="button" class="mflow__chip" data-go="6" aria-label="Step 6: Omit at inference"><span class="mflow__num">6</span><span class="mflow__word">Omit</span></button></li></ol>
+    <div class="mflow__btns"><button type="button" class="mflow__btn" data-prev aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5 8l5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="mflow__btn mflow__btn--play" data-play aria-label="Play autoplay"><svg class="ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><svg class="ic-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/></svg></button><button type="button" class="mflow__btn" data-next aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3 11 8l-5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div>
+  <ol class="mflow__caps"><li class="mflow__cap"><p class="mflow__capt">Observe</p><p>A frozen VAE encodes the observed frames into history tokens. The instruction conditions both experts, whereas the ego state conditions the action expert.</p></li><li class="mflow__cap"><p class="mflow__capt">Denoise jointly</p><p>The two experts jointly denoise the future video latents and the ego trajectory. Through joint attention in every block, each trajectory update is conditioned on the future video being generated.</p></li><li class="mflow__cap"><p class="mflow__capt">Generate and plan</p><p>The frozen VAE decodes the denoised latents into the future video, while the action expert outputs the planned trajectory.</p></li><li class="mflow__cap"><p class="mflow__capt">Plug in a visual expert</p><p>Future-indexed registers read the future-video states and the action states of five selected blocks. The backbone never reads the registers.</p></li><li class="mflow__cap"><p class="mflow__capt">Supervise with a frozen teacher</p><p>A prediction head maps the registers to the dense targets of a frozen teacher. The gradient of the visual expert loss reaches the future states used for planning.</p></li><li class="mflow__cap"><p class="mflow__capt">Omit at inference</p><p>The backbone never reads the visual expert. The expert can therefore be omitted at inference without introducing any planning latency.</p></li></ol>
+  <div class="mflow__foot"><ul class="mflow__legend" aria-label="Legend"><li><svg viewBox="0 0 22 14" aria-hidden="true"><rect x="1" y="2" width="20" height="10" rx="3" class="lg-video" fill="rgba(94,166,255,.35)" stroke="#5ea6ff"/></svg><span>Video expert</span></li><li><svg viewBox="0 0 22 14" aria-hidden="true"><rect x="1" y="2" width="20" height="10" rx="3" class="lg-action" fill="rgba(255,157,92,.35)" stroke="#ff9d5c"/></svg><span>Action expert</span></li><li><svg viewBox="0 0 22 14" aria-hidden="true"><rect x="1" y="2" width="20" height="10" rx="3" class="lg-vis" fill="rgba(61,220,151,.15)" stroke="#3ddc97" stroke-width="1.6" stroke-dasharray="4 3"/></svg><span>Visual expert, optional</span></li><li><svg viewBox="0 0 22 14" aria-hidden="true"><path class="lg-grad" d="M1 7H21" stroke="#b794f6" stroke-width="2.4" stroke-dasharray="2 3" stroke-linecap="round"/></svg><span>Gradient of L<sub>vis</sub></span></li><li><svg viewBox="0 0 22 14" aria-hidden="true"><rect class="lg-clean" x="5" y="1" width="12" height="12" rx="3" fill="#5ea6ff"/></svg><span>Clean token</span></li><li><svg viewBox="0 0 22 14" aria-hidden="true"><defs><pattern id="lh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="lg-clean" width="4" height="4" fill="#5ea6ff"/><line class="lg-stripe" x1="0" y1="0" x2="0" y2="4" stroke="#fff" stroke-width="1.8"/></pattern></defs><rect x="5" y="1" width="12" height="12" rx="3" fill="url(#lh)"/></svg><span>Noisy token</span></li><li><svg viewBox="0 0 22 14" aria-hidden="true"><g class="snow" transform="translate(11 7)" stroke="#bfe3ff" stroke-width="1.6" stroke-linecap="round"><path d="M0 -6V6M-5.2 -3L5.2 3M-5.2 3L5.2 -3"/></g></svg><span>Frozen</span></li></ul></div>
+</div>
+<!-- END method-flow -->
+    <details class="more">
+      <summary>Overview figure of the paper</summary>
+      <figure class="fig paper">
+        <img src="static/images/overview.png" width="1976" height="797" loading="lazy" alt="DriveMoT architecture. A video expert and an action expert interact through joint attention in 30 blocks. A plug-in visual expert reads their states through future-indexed registers and predicts the DINOv3 features or the metric depth of the future frames.">
+      </figure>
+      <p class="caption">
+        <b>DriveMoT overview.</b> In each MoT block, video and action experts interact through joint attention. A plug-in visual expert receives the world action states <b><i>f</i></b><sup>(&ell;)</sup> and <b><i>a</i></b><sup>(&ell;)</sup> of the selected MoT blocks &ell;&nbsp;&isin;&nbsp;<i>S</i> through future-indexed registers. A prediction head maps the registers to the targets of a frozen teacher, either DINOv3 features or DVGT-2 metric depth. Since the visual expert affects the backbone only through gradients of &Lscr;<sub>vis</sub>, it can be omitted at inference.
+      </p>
+    </details>
+    <div class="prose">
+      <p>
+        <b>Video&ndash;action MoT backbone.</b> Our video&ndash;action MoT builds on existing WAM formulations, with design choices tailored to our framework. The video expert is the pretrained video diffusion transformer, and the action expert is a narrower transformer with the same number of blocks. In each block, the two experts keep separate projections and feed-forward layers but attend jointly in a shared head space. Given camera observations, the two experts denoise future video latents and ego trajectories together through joint attention. Each trajectory update is therefore conditioned on the future video being generated at the same flow time.
+      </p>
+      <p>
+        <b>Plug-in visual expert.</b> Our main contribution is the plug-in visual expert, which supervises intermediate video and action states with dense future-frame targets without adding inference cost. The expert keeps its own learnable registers, one per future frame and spatial location. These registers serve as queries that read the future-video states and the action states after each selected backbone block. A prediction head then maps the register states to the targets of a frozen teacher. The expert interface is shared across teachers, whereas the targets, prediction head, and loss are teacher-specific. DriveMoT-DINO uses DINOv3 patch features, whereas DriveMoT-Depth uses the metric depth of DVGT-2. The backbone never reads the register states or their predictions, while the visual expert loss still backpropagates through the selected features. It can therefore train the representations used for video prediction and planning without adding an input dependency. Because the interface is one-way, the trained visual expert is optional at inference.
+      </p>
+    </div>
+
+    <h3 id="training">Training in two stages</h3>
+    <div class="stages" role="group" aria-label="The two training stages">
+      <article class="stage">
+        <p class="stage__tag"><span>1</span>First stage</p>
+        <h4>Visual world adaptation</h4>
+        <ul class="stage__experts" aria-label="Trained experts">
+          <li class="chip chip--video">Video expert</li>
+          <li class="chip chip--visual">Visual expert</li>
+        </ul>
+        <dl class="stage__facts">
+          <div><dt>Objective</dt><dd>Video loss + visual expert loss</dd></div>
+          <div><dt>Data</dt><dd>Driving videos, conditioned on the navigation command and the ego speed</dd></div>
+          <div><dt>Supervision</dt><dd><strong>No trajectory supervision</strong></dd></div>
+        </dl>
+        <p class="stage__note">The <a href="#scaling">scaling study</a> adds up to 1,000 hours of front-camera driving videos to this stage, without human annotations.</p>
+      </article>
+      <div class="stages__link" aria-hidden="true">
+        <svg viewBox="0 0 56 24"><path d="M4 12H46M38 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>initializes</span>
+      </div>
+      <article class="stage">
+        <p class="stage__tag"><span>2</span>Second stage</p>
+        <h4>World action training</h4>
+        <ul class="stage__experts" aria-label="Trained experts">
+          <li class="chip chip--video">Video expert</li>
+          <li class="chip chip--action">Action expert</li>
+          <li class="chip chip--visual">Visual expert</li>
+        </ul>
+        <dl class="stage__facts">
+          <div><dt>Objective</dt><dd>Video loss + planning loss + visual expert loss</dd></div>
+          <div><dt>Data</dt><dd>Trajectory-labeled data from NAVSIM</dd></div>
+          <div><dt>Supervision</dt><dd>Trajectory supervision through the planning loss</dd></div>
+        </dl>
+        <p class="stage__note">Through joint attention, the action expert learns to plan from the future representations shaped by the other two losses.</p>
+      </article>
+    </div>
+    <div class="prose">
+      <p>
+        Only the planning loss uses future ego poses as supervision targets. In practice, this allows us to train in two stages. The first stage, visual world adaptation, trains the video expert and the selected visual expert on driving videos, without an action expert or trajectory supervision. The second stage, world action training, introduces the action expert and trains all three experts on trajectory-labeled data. In our preliminary runs, jointly training all three experts from the start led to slow convergence of the action expert. The VAE, the text encoder, and the teachers remain frozen in both stages.
+      </p>
+      <p>
+        This schedule lets additional driving videos without trajectory supervision contribute to the future representations used for planning. Since our models take only the front camera as input, the first stage can draw on front-camera driving videos without human annotations. In the <a href="#scaling">scaling study</a>, 1,000 additional hours of such videos raise the <code>navhard</code> EPDMS of DriveMoT-DINO from 41.0 to 43.9. DriveMoT-Base, trained without visual expert supervision, improves from 39.9 to 42.4 with the same videos, while DriveMoT-DINO remains 1.5 points higher.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="futures">
+  <div class="section-inner">
+    <p class="eyebrow">Open loop and closed loop</p>
+    <h2>Future Visual Predictions</h2>
+    <p class="lede">Future video, DINOv3 features, and metric depth, read from the future states of the models.</p>
+    <div class="player" data-player>
+      <div class="picks">
+        <div class="pick-group" style="--n: 3; --m: 3">
+          <p class="pick-label" id="futures-open">Open loop on <code>navtest</code></p>
+          <div class="pick-row" role="tablist" aria-labelledby="futures-open">
+            <button class="pick" type="button" role="tab" data-target="fut-boulevard" aria-selected="true">
+              <img src="static/videos/future-navtest-boulevard-thumb.jpg?v=20261204b" alt="" loading="lazy"><b>Boulevard</b><span>with a taxi ahead</span>
+            </button>
+            <button class="pick" type="button" role="tab" data-target="fut-leftturn" aria-selected="false">
+              <img src="static/videos/future-navtest-leftturn-thumb.jpg?v=20261204b" alt="" loading="lazy"><b>Left turn</b><span>toward a parked van</span>
+            </button>
+            <button class="pick" type="button" role="tab" data-target="fut-intersection" aria-selected="false">
+              <img src="static/videos/future-navtest-intersection-thumb.jpg?v=20261204b" alt="" loading="lazy"><b>Intersection</b><span>behind an SUV</span>
+            </button>
+          </div>
+        </div>
+        <div class="pick-group" style="--n: 4">
+          <p class="pick-label" id="futures-closed">Closed loop in HUGSIM</p>
+          <div class="pick-row" role="tablist" aria-labelledby="futures-closed">
+            <button class="pick" type="button" role="tab" data-target="fut-kitti" aria-selected="false">
+              <img src="static/videos/future-hugsim-kitti360-thumb.jpg" alt="" loading="lazy"><b>Stopped vehicle</b><span>KITTI-360</span>
+            </button>
+            <button class="pick" type="button" role="tab" data-target="fut-wait" aria-selected="false">
+              <img src="static/videos/future-hugsim-nuscenes-waiting-thumb.jpg" alt="" loading="lazy"><b>Waiting to pass</b><span>nuScenes</span>
+            </button>
+            <button class="pick" type="button" role="tab" data-target="fut-slow" aria-selected="false">
+              <img src="static/videos/future-hugsim-pandaset-slow-thumb.jpg" alt="" loading="lazy"><b>Slow vehicle</b><span>PandaSet</span>
+            </button>
+            <button class="pick" type="button" role="tab" data-target="fut-oncoming" aria-selected="false">
+              <img src="static/videos/future-hugsim-nuscenes-oncoming-thumb.jpg" alt="" loading="lazy"><b>Oncoming vehicle</b><span>nuScenes</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="screen">
+        <video data-clip="fut-boulevard" src="static/videos/future-navtest-boulevard.mp4?v=20261204b" poster="static/videos/future-navtest-boulevard-poster.jpg?v=20261204b" width="1920" height="1080" muted loop playsinline preload="none" aria-label="A navtest scene in which the ego vehicle drives along a boulevard with a taxi and a sedan ahead: the recorded future above the generated video, each in the left, front, and right views with dimmed side views, followed by the observed frame, the plans over the map, the predicted DINOv3 features, and the predicted depth, at +1 to +4 seconds."></video>
+        <video data-clip="fut-leftturn" src="static/videos/future-navtest-leftturn.mp4?v=20261204b" poster="static/videos/future-navtest-leftturn-poster.jpg?v=20261204b" width="1920" height="1080" muted loop playsinline preload="none" hidden aria-label="A navtest scene in which the ego vehicle turns left at an intersection and approaches a parked van: the recorded future above the generated video, each in the left, front, and right views with dimmed side views, followed by the observed frame, the plans over the map, the predicted DINOv3 features, and the predicted depth, at +1 to +4 seconds."></video>
+        <video data-clip="fut-intersection" src="static/videos/future-navtest-intersection.mp4?v=20261204b" poster="static/videos/future-navtest-intersection-poster.jpg?v=20261204b" width="1920" height="1080" muted loop playsinline preload="none" hidden aria-label="A navtest scene in which the ego vehicle follows an SUV toward a signalized intersection: the recorded future above the generated video, each in the left, front, and right views with dimmed side views, followed by the observed frame, the plans over the map, the predicted DINOv3 features, and the predicted depth, at +1 to +4 seconds."></video>
+        <video data-clip="fut-kitti" src="static/videos/future-hugsim-kitti360.mp4" poster="static/videos/future-hugsim-kitti360-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" hidden aria-label="A closed-loop HUGSIM episode in a KITTI-360 scene in which the ego vehicle passes a stopped vehicle, with the front camera, a bird's-eye view, and the imagined future of the models at +1 to +4 seconds next to the simulator frames."></video>
+        <video data-clip="fut-wait" src="static/videos/future-hugsim-nuscenes-waiting.mp4" poster="static/videos/future-hugsim-nuscenes-waiting-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" hidden aria-label="A closed-loop HUGSIM episode in a nuScenes scene in which the ego vehicle holds back behind a stopped vehicle until an oncoming vehicle has gone by, then passes the stopped vehicle, with the front camera, a bird's-eye view, and the imagined future of the models at +1 to +4 seconds next to the simulator frames."></video>
+        <video data-clip="fut-slow" src="static/videos/future-hugsim-pandaset-slow.mp4" poster="static/videos/future-hugsim-pandaset-slow-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" hidden aria-label="A closed-loop HUGSIM episode in a PandaSet scene in which the ego vehicle follows a slow vehicle before passing it, with the front camera, a bird's-eye view, and the imagined future of the models at +1 to +4 seconds next to the simulator frames."></video>
+        <video data-clip="fut-oncoming" src="static/videos/future-hugsim-nuscenes-oncoming.mp4" poster="static/videos/future-hugsim-nuscenes-oncoming-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" hidden aria-label="A closed-loop HUGSIM episode in a nuScenes scene with an oncoming vehicle in the ego lane, with the front camera, a bird's-eye view, and the imagined future of the models at +1 to +4 seconds next to the simulator frames."></video>
+        <span class="big" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></span>
+      </div>
+      <div class="bar">
+        <button class="play" type="button" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <input type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+        <span class="time">0:00 / 0:00</span>
+      </div>
+      <p class="caption" data-clip="fut-boulevard">
+        <b>Boulevard on <code>navtest</code>.</b> The ego vehicle drives along a palm-lined boulevard with a taxi and a sedan ahead. Top: the recorded future in the left, front, and right views. Middle: the generated video at the same horizon. The side views are dimmed, since they are included only for better visualization in this example. Bottom: the observed frame at <i>t</i><sub>0</sub>, the plans over the map, the DINOv3 features predicted by DriveMoT-DINO (shown by PCA components 1 to 6), and the depth predicted by DriveMoT-Depth. The clip steps through the horizons +1, +2, +3, and +4&nbsp;s.
+      </p>
+      <p class="caption" data-clip="fut-leftturn" hidden>
+        <b>Left turn on <code>navtest</code>.</b> The ego vehicle turns left at an intersection, then approaches a van parked on the right. Top: the recorded future in the left, front, and right views. Middle: the generated video at the same horizon. The side views are dimmed, since they are included only for better visualization in this example. Bottom: the observed frame at <i>t</i><sub>0</sub>, the plans over the map, the DINOv3 features predicted by DriveMoT-DINO (shown by PCA components 1 to 6), and the depth predicted by DriveMoT-Depth. The clip steps through the horizons +1, +2, +3, and +4&nbsp;s.
+      </p>
+      <p class="caption" data-clip="fut-intersection" hidden>
+        <b>Intersection on <code>navtest</code>.</b> The ego vehicle follows an SUV toward a signalized intersection, with the tracked pickup in the next lane. Top: the recorded future in the left, front, and right views. Middle: the generated video at the same horizon. The side views are dimmed, since they are included only for better visualization in this example. Bottom: the observed frame at <i>t</i><sub>0</sub>, the plans over the map, the DINOv3 features predicted by DriveMoT-DINO (shown by PCA components 1 to 6), and the depth predicted by DriveMoT-Depth. The clip steps through the horizons +1, +2, +3, and +4&nbsp;s.
+      </p>
+      <p class="caption" data-clip="fut-kitti" hidden>
+        <b>Stopped vehicle, KITTI-360, closed loop.</b> A stopped vehicle is placed on the recorded route. The ego vehicle slows down behind it, passes it on the left, and then follows the street to the end of the route. DriveMoT-DINO drives the episode, while DriveMoT-Depth receives the same observations. Left: the front camera above a bird's-eye view that follows the ego vehicle, with the human route, the driven path, and the latest plans of both variants. Right: the future video generated by DriveMoT-DINO, its predicted DINOv3 features (shown by PCA), the depth predicted by DriveMoT-Depth, and the frames that the simulator later renders at the same horizons. The clip plays in real time.
+      </p>
+      <p class="caption" data-clip="fut-wait" hidden>
+        <b>Waiting to pass, nuScenes, closed loop.</b> A stopped vehicle blocks the lane on the recorded route, while an oncoming vehicle approaches on the left. The ego vehicle holds back behind the stopped vehicle until the oncoming vehicle has gone by. It then passes on the left before following the road to the end of the route. DriveMoT-DINO drives the episode, while DriveMoT-Depth receives the same observations. Left: the front camera above a bird's-eye view that follows the ego vehicle, with the human route, the driven path, and the latest plans of both variants. Right: the future video generated by DriveMoT-DINO, its predicted DINOv3 features (shown by PCA), the depth predicted by DriveMoT-Depth, and the frames that the simulator later renders at the same horizons. The clip plays in real time.
+      </p>
+      <p class="caption" data-clip="fut-slow" hidden>
+        <b>Slow vehicle, PandaSet, closed loop.</b> A slow vehicle drives ahead on the recorded route. The ego vehicle follows it at low speed, then passes it on the left before completing the route. DriveMoT-DINO drives the episode, while DriveMoT-Depth receives the same observations. Left: the front camera above a bird's-eye view that follows the ego vehicle, with the human route, the driven path, and the latest plans of both variants. Right: the future video generated by DriveMoT-DINO, its predicted DINOv3 features (shown by PCA), the depth predicted by DriveMoT-Depth, and the frames that the simulator later renders at the same horizons. The clip plays in real time.
+      </p>
+      <p class="caption" data-clip="fut-oncoming" hidden>
+        <b>Oncoming vehicle, nuScenes, closed loop.</b> An oncoming vehicle drives in the ego lane. The ego vehicle steers around it, then completes the route. DriveMoT-DINO drives the episode, while DriveMoT-Depth receives the same observations. Left: the front camera above a bird's-eye view that follows the ego vehicle, with the human route, the driven path, and the latest plans of both variants. Right: the future video generated by DriveMoT-DINO, its predicted DINOv3 features (shown by PCA), the depth predicted by DriveMoT-Depth, and the frames that the simulator later renders at the same horizons. The clip plays in real time.
+      </p>
+    </div>
+    <div class="prose">
+      <p>
+        Each <code>navtest</code> clip steps through the horizons +1 to +4&nbsp;s of one scene, with the recorded future above the generated video. The dimmed side views are included only for better visualization in these examples. DriveMoT-DINO predicts DINOv3 patch features and DriveMoT-Depth predicts depth, each from its own future states rather than by applying the teacher to the generated video. On <code>navtest</code>, the AbsRel averages 0.161 and the token cosine 0.938. In the HUGSIM clips, the generated frames can be compared with the frames that the simulator later renders at the same horizons.
+      </p>
+    </div>
+
+    <h3 id="closed-loop">Zero-shot closed-loop driving in HUGSIM</h3>
+    <div class="prose">
+      <p>
+        HUGSIM reconstructs real driving scenes as photorealistic 3D environments for closed-loop driving. We follow the HUGSIM protocol of DrivoR, which uses the 345 scenarios of the pre-challenge test set at four difficulty levels. It reports route completion (RC) and the HUGSIM Driving Score (HD-Score). Our NAVSIM-trained models are evaluated without HUGSIM fine-tuning.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr>
+            <th rowspan="2" class="has-text-left">Method</th>
+            <th colspan="5">RC &uarr;</th>
+            <th colspan="5">HD-Score &uarr;</th>
+          </tr>
+          <tr>
+            <th>E</th><th>M</th><th>H</th><th>X</th><th>Avg.</th>
+            <th>E</th><th>M</th><th>H</th><th>X</th><th>Avg.</th>
+          </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN table:hugsim -->
+            <tr><td class="has-text-left">VAD</td><td>51.3</td><td>31.1</td><td>25.3</td><td>26.5</td><td>31.4</td><td>36.3</td><td>9.5</td><td>8.0</td><td>11.5</td><td>13.4</td></tr>
+            <tr><td class="has-text-left">LTF</td><td>67.8</td><td>35.1</td><td>26.2</td><td>40.5</td><td>38.9</td><td>58.9</td><td>18.0</td><td>9.8</td><td>25.9</td><td>23.7</td></tr>
+            <tr><td class="has-text-left">UniAD</td><td>78.4</td><td>60.5</td><td>33.6</td><td>17.8</td><td>45.9</td><td>64.9</td><td>45.8</td><td>20.6</td><td>6.6</td><td>32.7</td></tr>
+            <tr><td class="has-text-left">DrivoR</td><td>80.9</td><td>50.5</td><td>33.8</td><td><b>47.1</b></td><td>49.8</td><td>73.3</td><td>34.6</td><td>18.8</td><td><b>32.5</b></td><td>35.7</td></tr>
+            <tr><td class="has-text-left">DriveVA</td><td><b>94.2</b></td><td>79.1</td><td>36.9</td><td>38.9</td><td><u>60.9</u></td><td><u>85.3</u></td><td>66.1</td><td>24.2</td><td>26.8</td><td>48.8</td></tr>
+            <tr><td class="has-text-left">DriveWAM</td><td>86.9</td><td>39.5</td><td>32.0</td><td><u>42.9</u></td><td>45.2</td><td>80.5</td><td>22.1</td><td>14.9</td><td><u>28.7</u></td><td>30.2</td></tr>
+            <tr><td class="has-text-left">SimWAM</td><td>87.5</td><td>46.2</td><td>31.4</td><td>42.3</td><td>47.4</td><td>80.3</td><td>28.3</td><td>16.2</td><td>28.1</td><td>32.6</td></tr>
+            <tr class="is-ours has-rule"><td class="has-text-left"><b>DriveMoT-Base (Ours)</b></td><td>91.1</td><td>78.6</td><td><u>39.2</u></td><td>38.9</td><td><u>60.9</u></td><td>81.3</td><td>65.1</td><td><u>26.1</u></td><td>26.4</td><td>48.3</td></tr>
+            <tr class="is-ours"><td class="has-text-left"><b>DriveMoT-Depth (Ours)</b></td><td>92.5</td><td><b>80.3</b></td><td><b>40.6</b></td><td>38.3</td><td><b>61.9</b></td><td>84.3</td><td><u>66.2</u></td><td><b>27.4</b></td><td>26.1</td><td><u>49.3</u></td></tr>
+            <tr class="is-ours"><td class="has-text-left"><b>DriveMoT-DINO (Ours)</b></td><td><u>93.1</u></td><td><u>80.1</u></td><td>35.2</td><td>39.1</td><td>60.8</td><td><b>85.4</b></td><td><b>69.7</b></td><td>24.0</td><td>27.4</td><td><b>50.2</b></td></tr>
+            <!-- END table:hugsim -->
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">
+      Closed-loop driving on HUGSIM. Our models are trained on NAVSIM only. We report RC and HD-Score for each difficulty level, together with the averages over all scenarios. E/M/H/X denote easy/medium/hard/extreme. <b>Bold</b> and <u>underlined</u> values indicate the best and second-best results. DriveMoT-Depth improves the average HD-Score of DriveMoT-Base from 48.3 to <b>49.3</b>, whereas DriveMoT-DINO improves it to <b>50.2</b>. Overall, DriveMoT achieves average HD-Scores comparable to or better than those of the baseline methods.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="navsim">
+  <div class="section-inner">
+    <p class="eyebrow">Benchmarks</p>
+    <h2>Planning on NAVSIM</h2>
+    <p class="lede">Front-camera planning on the two-stage <code>navhard</code> split and on <code>navtest</code>.</p>
+
+    <h3 class="first">Two-stage planning on <code>navhard</code></h3>
+    <div class="prose">
+      <p>
+        We evaluate on the two-stage <code>navhard</code> split of NAVSIM-v2 with the Extended Predictive Driver Model Score (EPDMS), where S1 and S2 denote the per-stage scores. Unless otherwise stated, our models are trained only on <code>navtrain</code>. DriveMoT-Base denotes the model trained without visual expert supervision. All three variants start from the same pretrained backbone checkpoint and use matched training budgets.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr>
+            <th class="has-text-left">Method</th><th>Stage</th>
+            <th>NC &uarr;</th><th>DAC &uarr;</th><th>DDC &uarr;</th><th>TLC &uarr;</th><th>EP &uarr;</th>
+            <th>TTC &uarr;</th><th>LK &uarr;</th><th>HC &uarr;</th><th>EC &uarr;</th><th>EPDMS &uarr;</th>
+          </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN table:navhard -->
+            <tr><td class="has-text-left" rowspan="2">DriveVLA-W0</td><td>S1</td><td>96.8</td><td>83.3</td><td>99.0</td><td><u>99.6</u></td><td><u>84.6</u></td><td>95.3</td><td>96.4</td><td>97.6</td><td>78.2</td><td rowspan="2">24.4</td></tr>
+            <tr><td>S2</td><td>76.8</td><td>64.3</td><td>79.9</td><td>98.3</td><td>89.2</td><td>75.0</td><td>46.8</td><td>95.8</td><td>53.1</td></tr>
+            <tr><td class="has-text-left" rowspan="2">LTF</td><td>S1</td><td>96.2</td><td>79.6</td><td>99.1</td><td><u>99.6</u></td><td>84.1</td><td>95.1</td><td>94.2</td><td>97.6</td><td>79.1</td><td rowspan="2">25.1</td></tr>
+            <tr><td>S2</td><td>77.8</td><td>70.2</td><td>84.3</td><td>98.1</td><td>85.1</td><td>75.7</td><td>45.4</td><td>95.7</td><td><b>76.0</b></td></tr>
+            <tr><td class="has-text-left" rowspan="2">SGDrive</td><td>S1</td><td>95.8</td><td>87.6</td><td>97.8</td><td><b>99.8</b></td><td>84.4</td><td>94.7</td><td>92.9</td><td><b>97.8</b></td><td>28.9</td><td rowspan="2">25.5</td></tr>
+            <tr><td>S2</td><td>79.4</td><td>65.4</td><td>79.1</td><td><b>98.9</b></td><td>88.9</td><td>75.3</td><td>42.7</td><td>96.4</td><td>29.6</td></tr>
+            <tr><td class="has-text-left" rowspan="2">ReCogDrive</td><td>S1</td><td>96.4</td><td>78.9</td><td>98.7</td><td><b>99.8</b></td><td>82.6</td><td>95.6</td><td>94.4</td><td>97.6</td><td>74.2</td><td rowspan="2">25.7</td></tr>
+            <tr><td>S2</td><td>80.2</td><td>65.0</td><td>82.4</td><td><u>98.7</u></td><td>85.2</td><td>76.9</td><td>43.8</td><td><u>96.6</u></td><td>71.8</td></tr>
+            <tr><td class="has-text-left" rowspan="2">DriveLaW</td><td>S1</td><td>97.3</td><td>89.1</td><td>99.2</td><td><u>99.6</u></td><td>84.3</td><td><u>97.1</u></td><td>96.2</td><td><b>97.8</b></td><td>67.6</td><td rowspan="2">30.6</td></tr>
+            <tr><td>S2</td><td>82.5</td><td>67.6</td><td>83.5</td><td>98.1</td><td>84.8</td><td>78.5</td><td>45.8</td><td>96.4</td><td>57.3</td></tr>
+            <tr><td class="has-text-left" rowspan="2">DVGT-2</td><td>S1</td><td>97.2</td><td>91.3</td><td>98.4</td><td><b>99.8</b></td><td><b>84.8</b></td><td>95.5</td><td>95.5</td><td>97.5</td><td>71.4</td><td rowspan="2">31.7</td></tr>
+            <tr><td>S2</td><td>77.8</td><td>73.8</td><td>81.3</td><td>98.3</td><td><b>91.5</b></td><td>73.2</td><td>48.0</td><td>83.9</td><td>45.1</td></tr>
+            <tr><td class="has-text-left" rowspan="2">LTFv6</td><td>S1</td><td>96.5</td><td>86.6</td><td>99.2</td><td>99.5</td><td>84.4</td><td>95.1</td><td>94.4</td><td><u>97.7</u></td><td>76.4</td><td rowspan="2">31.9</td></tr>
+            <tr><td>S2</td><td>79.8</td><td>75.5</td><td>86.2</td><td>97.8</td><td><u>89.5</u></td><td>76.0</td><td>50.0</td><td>95.2</td><td>66.7</td></tr>
+            <tr><td class="has-text-left" rowspan="2">DriveVA</td><td>S1</td><td><u>97.9</u></td><td>92.8</td><td>99.6</td><td><u>99.6</u></td><td>82.4</td><td><u>97.1</u></td><td>97.4</td><td><b>97.8</b></td><td>76.3</td><td rowspan="2">35.1</td></tr>
+            <tr><td>S2</td><td>84.4</td><td>75.2</td><td>85.3</td><td>98.0</td><td>86.9</td><td>80.4</td><td>49.2</td><td>96.4</td><td>44.9</td></tr>
+            <tr><td class="has-text-left" rowspan="2">DriveWAM</td><td>S1</td><td>97.2</td><td>92.4</td><td>99.7</td><td>99.3</td><td><u>84.6</u></td><td>96.0</td><td><b>98.2</b></td><td><b>97.8</b></td><td><u>80.9</u></td><td rowspan="2">35.9</td></tr>
+            <tr><td>S2</td><td>82.2</td><td>76.1</td><td>85.9</td><td>98.4</td><td>87.0</td><td>77.5</td><td>49.9</td><td>95.2</td><td><u>73.0</u></td></tr>
+            <tr><td class="has-text-left" rowspan="2">GeoWAM</td><td>S1</td><td>97.7</td><td>91.5</td><td>99.1</td><td><b>99.8</b></td><td>83.8</td><td>95.8</td><td>96.0</td><td><b>97.8</b></td><td>79.0</td><td rowspan="2">36.6</td></tr>
+            <tr><td>S2</td><td>80.4</td><td>76.3</td><td>87.3</td><td><u>98.7</u></td><td>88.9</td><td>76.2</td><td>49.9</td><td>94.0</td><td>56.0</td></tr>
+            <tr><td class="has-text-left" rowspan="2">SimWAM</td><td>S1</td><td><b>98.0</b></td><td>92.0</td><td>99.7</td><td><u>99.6</u></td><td>83.8</td><td>96.2</td><td>97.3</td><td><b>97.8</b></td><td>71.6</td><td rowspan="2">37.6</td></tr>
+            <tr><td>S2</td><td>81.8</td><td><u>78.6</u></td><td>87.3</td><td>98.4</td><td>86.3</td><td>78.6</td><td>49.5</td><td>96.3</td><td>69.9</td></tr>
+            <tr><td class="has-text-left" rowspan="2">PhysWAM</td><td>S1</td><td>96.9</td><td>90.9</td><td>99.0</td><td><u>99.6</u></td><td>83.8</td><td>95.6</td><td>95.8</td><td><b>97.8</b></td><td>67.6</td><td rowspan="2">38.1</td></tr>
+            <tr><td>S2</td><td>83.9</td><td><b>80.2</b></td><td>87.3</td><td><u>98.7</u></td><td>88.7</td><td><u>81.6</u></td><td>48.9</td><td>95.3</td><td>54.4</td></tr>
+            <tr class="is-rl has-rule"><td class="has-text-left" rowspan="2">NavFormer</td><td>S1</td><td>96.2</td><td>92.4</td><td>95.7</td><td>99.6</td><td>83.8</td><td>96.0</td><td>94.7</td><td>96.4</td><td>60.9</td><td rowspan="2">34.1</td></tr>
+            <tr class="is-rl"><td>S2</td><td>85.7</td><td>81.0</td><td>83.5</td><td>97.6</td><td>90.1</td><td>82.4</td><td>48.2</td><td>94.9</td><td>48.4</td></tr>
+            <tr class="is-rl"><td class="has-text-left" rowspan="2">EponaV2</td><td>S1</td><td>97.3</td><td>90.7</td><td>99.4</td><td>100.0</td><td>83.3</td><td>97.3</td><td>97.3</td><td>97.6</td><td>60.9</td><td rowspan="2">36.1</td></tr>
+            <tr class="is-rl"><td>S2</td><td>83.6</td><td>78.0</td><td>88.0</td><td>98.9</td><td>86.0</td><td>80.3</td><td>50.1</td><td>96.1</td><td>52.0</td></tr>
+            <tr class="is-rl"><td class="has-text-left" rowspan="2">RAP-DINO</td><td>S1</td><td>97.1</td><td>94.4</td><td>98.8</td><td>99.8</td><td>83.9</td><td>96.9</td><td>94.7</td><td>96.4</td><td>66.2</td><td rowspan="2">39.6</td></tr>
+            <tr class="is-rl"><td>S2</td><td>83.2</td><td>83.9</td><td>87.4</td><td>98.0</td><td>86.9</td><td>80.4</td><td>52.3</td><td>95.2</td><td>52.4</td></tr>
+            <tr class="is-ours has-rule"><td class="has-text-left" rowspan="2"><b>DriveMoT-Base (Ours)</b></td><td>S1</td><td><b>98.0</b></td><td>95.8</td><td><u>99.8</u></td><td><b>99.8</b></td><td>82.9</td><td><b>97.3</b></td><td>97.1</td><td><b>97.8</b></td><td><b>82.2</b></td><td rowspan="2">39.9</td></tr>
+            <tr class="is-ours"><td>S2</td><td><b>85.8</b></td><td>78.1</td><td><u>88.9</u></td><td>98.4</td><td>83.9</td><td><b>82.1</b></td><td><b>52.7</b></td><td><b>96.7</b></td><td>56.1</td></tr>
+            <tr class="is-ours"><td class="has-text-left" rowspan="2"><b>DriveMoT-Depth (Ours)</b></td><td>S1</td><td>97.8</td><td><b>96.7</b></td><td><b>99.9</b></td><td><b>99.8</b></td><td>84.1</td><td><b>97.3</b></td><td><u>97.8</u></td><td>97.6</td><td>80.4</td><td rowspan="2"><u>40.5</u></td></tr>
+            <tr class="is-ours"><td>S2</td><td>83.8</td><td>76.8</td><td><b>89.2</b></td><td>98.4</td><td>85.8</td><td>79.7</td><td><u>52.6</u></td><td>96.5</td><td>60.1</td></tr>
+            <tr class="is-ours"><td class="has-text-left" rowspan="2"><b>DriveMoT-DINO (Ours)</b></td><td>S1</td><td>97.7</td><td><u>96.1</u></td><td><u>99.8</u></td><td><b>99.8</b></td><td>83.7</td><td>97.0</td><td>97.4</td><td><b>97.8</b></td><td>80.7</td><td rowspan="2"><b>41.0</b></td></tr>
+            <tr class="is-ours"><td>S2</td><td><u>85.5</u></td><td>78.5</td><td>88.4</td><td>98.3</td><td>84.6</td><td>81.2</td><td>51.4</td><td><b>96.7</b></td><td>58.9</td></tr>
+            <!-- END table:navhard -->
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">
+      Performance on the NAVSIM-v2 <code>navhard</code> benchmark. S1 and S2 denote the per-stage results of the official two-stage protocol, while EPDMS is the overall score. <b>Bold</b> and <u>underlined</u> values indicate the best and second-best results, ranked separately for each stage. Methods in gray use reinforcement learning (RL) or additional training data and are excluded from the ranking. With front-camera input alone, DriveMoT-DINO ranks first among the compared methods with <b>41.0</b> EPDMS, surpassing PhysWAM by 2.9 points, a 7.6% relative improvement. DriveMoT-Depth ranks second at <b>40.5</b>. Both visual experts improve over DriveMoT-Base, demonstrating the benefit of auxiliary visual supervision.
+    </p>
+
+    <h3>Planning on <code>navtest</code></h3>
+    <div class="prose">
+      <p>
+        On <code>navtest</code>, we report PDMS from NAVSIM-v1 as well as EPDMS from NAVSIM-v2. PDMS aggregates no at-fault collisions (NC), drivable-area compliance (DAC), ego progress (EP), time-to-collision (TTC), and comfort (C). NAVSIM-v2 refines C into history comfort (HC). It further adds driving-direction compliance (DDC), traffic-light compliance (TLC), lane keeping (LK), and extended comfort (EC). The DriveMoT variants take only the front camera as input.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="results is-wide">
+        <thead>
+          <tr>
+            <th rowspan="2" class="has-text-left">Method</th>
+            <th rowspan="2">Sensors</th>
+            <th colspan="6">NAVSIM-v1</th>
+            <th colspan="10">NAVSIM-v2</th>
+          </tr>
+          <tr>
+            <th>NC &uarr;</th><th>DAC &uarr;</th><th>EP &uarr;</th><th>TTC &uarr;</th><th>C &uarr;</th><th>PDMS &uarr;</th>
+            <th>NC &uarr;</th><th>DAC &uarr;</th><th>DDC &uarr;</th><th>TLC &uarr;</th><th>EP &uarr;</th>
+            <th>TTC &uarr;</th><th>LK &uarr;</th><th>HC &uarr;</th><th>EC &uarr;</th><th>EPDMS &uarr;</th>
+          </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN table:navtest -->
+            <tr><td class="has-text-left">Human Agent</td><td>&ndash;</td><td>100.0</td><td>100.0</td><td>87.5</td><td>100.0</td><td>99.9</td><td>94.8</td><td>100.0</td><td>100.0</td><td>99.8</td><td>100.0</td><td>87.4</td><td>100.0</td><td>100.0</td><td>98.1</td><td>90.1</td><td>94.5</td></tr>
+            <tr class="has-rule is-group"><td class="has-text-left" colspan="18"><i>Traditional E2E planners</i></td></tr>
+            <tr><td class="has-text-left">TransFuser</td><td>3&times;C+L</td><td>97.7</td><td>92.8</td><td>79.2</td><td>92.8</td><td>100.0</td><td>84.0</td><td>96.9</td><td>89.9</td><td>97.8</td><td>99.7</td><td>87.1</td><td>95.4</td><td>92.7</td><td>98.3</td><td>87.2</td><td>84.0</td></tr>
+            <tr><td class="has-text-left">DiffusionDrive</td><td>3&times;C+L</td><td>98.2</td><td>96.2</td><td>82.2</td><td>94.7</td><td>100.0</td><td>88.1</td><td>98.2</td><td>96.2</td><td>99.5</td><td><u>99.8</u></td><td>87.4</td><td>97.3</td><td>96.9</td><td><u>98.4</u></td><td>87.7</td><td>88.2</td></tr>
+            <tr><td class="has-text-left">WoTE</td><td>3&times;C+L</td><td>98.5</td><td>96.8</td><td>81.9</td><td>94.9</td><td>99.9</td><td>88.3</td><td>98.5</td><td>96.8</td><td>98.8</td><td><u>99.8</u></td><td>86.1</td><td>97.9</td><td>95.5</td><td>98.3</td><td>82.9</td><td>87.7</td></tr>
+            <tr><td class="has-text-left">BeyondDrive</td><td>3&times;C</td><td>98.4</td><td>97.9</td><td>83.7</td><td>95.0</td><td>100.0</td><td>89.7</td><td>98.4</td><td>97.9</td><td>99.5</td><td><u>99.8</u></td><td>87.8</td><td>98.0</td><td>97.3</td><td>98.3</td><td>88.5</td><td>90.1</td></tr>
+            <tr class="has-rule is-group"><td class="has-text-left" colspan="18"><i>VLM-based planners</i></td></tr>
+            <tr><td class="has-text-left">ReCogDrive</td><td>3&times;C</td><td class="is-gray">97.9</td><td class="is-gray">97.3</td><td class="is-gray">87.3</td><td class="is-gray">94.9</td><td class="is-gray">100.0</td><td class="is-gray">90.8</td><td colspan="10">&ndash;</td></tr>
+            <tr><td class="has-text-left">DriveVLA-W0 (Flow-Matching)</td><td>1&times;C</td><td>98.4</td><td>95.3</td><td>80.9</td><td>95.2</td><td>100.0</td><td>87.2</td><td>98.4</td><td>95.2</td><td>99.4</td><td><b>99.9</b></td><td>86.6</td><td>97.9</td><td>97.8</td><td>98.3</td><td>82.7</td><td>86.9</td></tr>
+            <tr><td class="has-text-left">DriveVLA-W0 (Query-Base)</td><td>1&times;C</td><td>98.7</td><td><b>99.1</b></td><td>83.3</td><td>95.3</td><td>99.3</td><td>90.2</td><td>98.5</td><td><b>99.1</b></td><td>98.0</td><td>99.7</td><td>86.4</td><td>98.1</td><td>93.2</td><td>97.9</td><td>58.9</td><td>86.1</td></tr>
+            <tr><td class="has-text-left">SGDrive</td><td>1&times;C</td><td>98.6</td><td>97.8</td><td><u>85.8</u></td><td>96.2</td><td>100.0</td><td>91.1</td><td>98.6</td><td>94.3</td><td>99.5</td><td><b>99.9</b></td><td>86.0</td><td>97.9</td><td>96.1</td><td>98.3</td><td>85.9</td><td>86.2</td></tr>
+            <tr class="has-rule is-group"><td class="has-text-left" colspan="18"><i>World-model-based planners</i></td></tr>
+            <tr><td class="has-text-left">Epona</td><td>1&times;C</td><td>97.9</td><td>95.1</td><td>80.4</td><td>93.8</td><td>99.9</td><td>86.2</td><td colspan="10">&ndash;</td></tr>
+            <tr><td class="has-text-left">PWM</td><td>1&times;C</td><td>98.6</td><td>95.9</td><td>81.8</td><td>95.4</td><td>100.0</td><td>88.1</td><td>98.8</td><td>95.9</td><td>99.4</td><td><b>99.9</b></td><td>86.4</td><td>98.4</td><td>97.6</td><td>98.3</td><td>85.3</td><td>88.2</td></tr>
+            <tr><td class="has-text-left">DriveLaW</td><td>1&times;C</td><td>99.0</td><td>97.1</td><td>81.3</td><td>96.7</td><td>100.0</td><td>89.1</td><td>98.7</td><td>96.9</td><td>99.6</td><td><u>99.8</u></td><td>87.5</td><td>98.3</td><td>97.6</td><td><u>98.4</u></td><td>77.4</td><td>88.6</td></tr>
+            <tr><td class="has-text-left">DriveVA</td><td>1&times;C</td><td><b>99.2</b></td><td>97.5</td><td>83.5</td><td><u>98.7</u></td><td>100.0</td><td>90.9</td><td><b>99.2</b></td><td>97.8</td><td><u>99.7</u></td><td><b>99.9</b></td><td>86.7</td><td><b>98.8</b></td><td>98.1</td><td>98.3</td><td>83.1</td><td>90.2</td></tr>
+            <tr><td class="has-text-left">DriveWAM</td><td>1&times;C</td><td>98.3</td><td>98.1</td><td>84.3</td><td>95.2</td><td>100.0</td><td>90.1</td><td>98.3</td><td>98.1</td><td><u>99.7</u></td><td><u>99.8</u></td><td><u>87.9</u></td><td>97.7</td><td>98.2</td><td>98.3</td><td><u>88.9</u></td><td>90.5</td></tr>
+            <tr><td class="has-text-left">PhysWAM</td><td>3&times;C</td><td>99.0</td><td>97.5</td><td><b>88.7</b></td><td>98.5</td><td>99.8</td><td>91.4</td><td><u>99.0</u></td><td>97.5</td><td>99.3</td><td><u>99.8</u></td><td><b>88.7</b></td><td>98.5</td><td>96.5</td><td><b>98.6</b></td><td><b>90.5</b></td><td>90.3</td></tr>
+            <tr><td class="has-text-left">DVGT-2</td><td>8&times;C</td><td>98.7</td><td>97.9</td><td>84.3</td><td>95.8</td><td>100.0</td><td>90.3</td><td>98.7</td><td>97.9</td><td><u>99.7</u></td><td><b>99.9</b></td><td><u>87.9</u></td><td>98.0</td><td>98.2</td><td>98.2</td><td>77.0</td><td>89.6</td></tr>
+            <tr><td class="has-text-left">GeoWAM</td><td>8&times;C</td><td colspan="6">&ndash;</td><td>98.7</td><td>97.7</td><td><u>99.7</u></td><td><b>99.9</b></td><td>87.0</td><td>98.1</td><td>97.9</td><td>98.3</td><td>86.8</td><td>90.2</td></tr>
+            <tr><td class="has-text-left">DriveDreamer-Policy</td><td>3&times;C</td><td>98.4</td><td>97.1</td><td>83.5</td><td>95.1</td><td>100.0</td><td>89.2</td><td>98.4</td><td>97.1</td><td>99.5</td><td><b>99.9</b></td><td><u>87.9</u></td><td>97.7</td><td>97.6</td><td>98.3</td><td>79.4</td><td>88.7</td></tr>
+            <tr><td class="has-text-left">4D-WAM</td><td>1&times;C</td><td><u>99.1</u></td><td>97.9</td><td>84.6</td><td>96.6</td><td>100.0</td><td>90.9</td><td colspan="9">&ndash;</td><td>90.6</td></tr>
+            <tr><td class="has-text-left">SimWAM</td><td>1&times;C</td><td class="is-gray">98.5</td><td class="is-gray">99.1</td><td class="is-gray">86.5</td><td class="is-gray">96.1</td><td class="is-gray">99.8</td><td class="is-gray">91.9</td><td>98.6</td><td>98.0</td><td><u>99.7</u></td><td><b>99.9</b></td><td>87.5</td><td>98.4</td><td>97.9</td><td>98.3</td><td>84.4</td><td>90.2</td></tr>
+            <tr class="is-rl"><td class="has-text-left">EponaV2</td><td>1&times;C</td><td colspan="6">&ndash;</td><td>98.5</td><td>97.4</td><td>99.5</td><td>99.9</td><td>87.9</td><td>98.1</td><td>97.7</td><td>98.2</td><td>77.4</td><td>88.9</td></tr>
+            <tr class="is-ours has-rule"><td class="has-text-left"><b>DriveMoT-Base (Ours)</b></td><td>1&times;C</td><td>99.0</td><td>98.3</td><td>83.8</td><td><u>98.7</u></td><td>100.0</td><td>91.5</td><td><u>99.0</u></td><td>98.3</td><td><b>99.8</b></td><td><b>99.9</b></td><td>86.7</td><td><u>98.7</u></td><td><b>98.4</b></td><td>98.3</td><td>86.6</td><td>90.9</td></tr>
+            <tr class="is-ours"><td class="has-text-left"><b>DriveMoT-Depth (Ours)</b></td><td>1&times;C</td><td><b>99.2</b></td><td>98.5</td><td>84.9</td><td><b>98.8</b></td><td>100.0</td><td><b>92.2</b></td><td>98.7</td><td><u>98.7</u></td><td><b>99.8</b></td><td><b>99.9</b></td><td>87.5</td><td>98.5</td><td><u>98.3</u></td><td>98.3</td><td>86.8</td><td><u>91.3</u></td></tr>
+            <tr class="is-ours"><td class="has-text-left"><b>DriveMoT-DINO (Ours)</b></td><td>1&times;C</td><td>98.8</td><td><u>98.8</u></td><td>84.8</td><td>98.5</td><td>100.0</td><td><u>92.1</u></td><td>98.9</td><td>98.6</td><td><b>99.8</b></td><td><b>99.9</b></td><td>87.2</td><td><u>98.7</u></td><td><b>98.4</b></td><td>98.3</td><td>87.0</td><td><b>91.4</b></td></tr>
+            <!-- END table:navtest -->
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">
+      Performance on the NAVSIM <code>navtest</code> split under the NAVSIM-v1 (PDMS) and NAVSIM-v2 (EPDMS) metrics. C denotes camera and L denotes LiDAR, and &ndash; marks results that are not available. <b>Bold</b> and <u>underlined</u> values indicate the best and second-best results. Results in gray use RL and are excluded from the ranking. Among the compared methods, DriveMoT-Depth achieves the highest PDMS of <b>92.2</b>, while DriveMoT-DINO achieves the highest EPDMS of <b>91.4</b>.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="nuscenes">
+  <div class="section-inner">
+    <p class="eyebrow">Zero-shot transfer</p>
+    <h2>Zero-shot Planning on nuScenes</h2>
+    <p class="lede">NAVSIM-trained models evaluated on nuScenes without fine-tuning.</p>
+    <div class="prose">
+      <p>
+        For zero-shot transfer, the NAVSIM-trained models are evaluated on nuScenes without fine-tuning. We follow the zero-shot setting of DriveVA, reporting L2 error and collision rate at 1, 2, and 3 seconds on the validation split.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr>
+            <th rowspan="2" class="has-text-left">Method</th>
+            <th rowspan="2">nuScenes<br>Finetune</th>
+            <th colspan="4">L2 (m) &darr;</th>
+            <th colspan="4">Collision (%) &darr;</th>
+          </tr>
+          <tr>
+            <th>1s</th><th>2s</th><th>3s</th><th>Avg.</th>
+            <th>1s</th><th>2s</th><th>3s</th><th>Avg.</th>
+          </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN table:nuscenes -->
+            <tr><td class="has-text-left">ST-P3</td><td>&#10003;</td><td>1.33</td><td>2.11</td><td>2.90</td><td>2.11</td><td>0.23</td><td>0.62</td><td>1.27</td><td>0.71</td></tr>
+            <tr><td class="has-text-left">UniAD</td><td>&#10003;</td><td>0.48</td><td>0.96</td><td>1.65</td><td>1.03</td><td>0.05</td><td>0.17</td><td>0.71</td><td>0.31</td></tr>
+            <tr><td class="has-text-left">OccNet</td><td>&#10003;</td><td>1.29</td><td>2.13</td><td>2.99</td><td>2.14</td><td>0.21</td><td>0.59</td><td>1.37</td><td>0.72</td></tr>
+            <tr><td class="has-text-left">OccWorld</td><td>&#10003;</td><td>0.52</td><td>1.27</td><td>2.41</td><td>1.40</td><td>0.12</td><td>0.40</td><td>2.08</td><td>0.87</td></tr>
+            <tr><td class="has-text-left">VAD-Tiny</td><td>&#10003;</td><td>0.60</td><td>1.23</td><td>2.06</td><td>1.30</td><td>0.31</td><td>0.53</td><td>1.33</td><td>0.72</td></tr>
+            <tr><td class="has-text-left">VAD-Base</td><td>&#10003;</td><td>0.54</td><td>1.15</td><td>1.98</td><td>1.22</td><td>0.04</td><td>0.39</td><td>1.17</td><td>0.53</td></tr>
+            <tr><td class="has-text-left">GenAD</td><td>&#10003;</td><td>0.36</td><td>0.83</td><td><u>1.55</u></td><td>0.91</td><td>0.06</td><td>0.23</td><td>1.00</td><td>0.43</td></tr>
+            <tr><td class="has-text-left">Doe-1</td><td>&#10003;</td><td>0.50</td><td>1.18</td><td>2.11</td><td>1.26</td><td>0.04</td><td>0.37</td><td>1.19</td><td>0.53</td></tr>
+            <tr><td class="has-text-left">Epona</td><td>&#10003;</td><td>0.61</td><td>1.17</td><td>1.98</td><td>1.25</td><td><u>0.01</u></td><td>0.22</td><td>0.85</td><td>0.36</td></tr>
+            <tr class="has-rule"><td class="has-text-left">DriveVLA-W0</td><td>&#10007;</td><td>0.43</td><td>1.26</td><td>2.60</td><td>1.43</td><td>0.22</td><td>0.66</td><td>1.42</td><td>0.77</td></tr>
+            <tr><td class="has-text-left">GeoWAM</td><td>&#10007;</td><td>0.39</td><td>1.16</td><td>2.22</td><td>1.26</td><td>0.03</td><td>0.06</td><td>0.19</td><td>0.09</td></tr>
+            <tr><td class="has-text-left">DriveVA</td><td>&#10007;</td><td>0.33</td><td><b>0.76</b></td><td><b>1.43</b></td><td><b>0.84</b></td><td><b>0.00</b></td><td>0.07</td><td>0.12</td><td>0.06</td></tr>
+            <tr><td class="has-text-left">DriveWAM</td><td>&#10007;</td><td><u>0.28</u></td><td>0.81</td><td>1.80</td><td>0.96</td><td><b>0.00</b></td><td>0.05</td><td>0.14</td><td>0.06</td></tr>
+            <tr><td class="has-text-left">SimWAM</td><td>&#10007;</td><td>0.29</td><td>0.82</td><td>1.77</td><td>0.96</td><td><b>0.00</b></td><td>0.03</td><td>0.11</td><td><u>0.05</u></td></tr>
+            <tr class="is-ours has-rule"><td class="has-text-left"><b>DriveMoT-Base (Ours)</b></td><td>&#10007;</td><td>0.29</td><td>0.83</td><td>1.63</td><td>0.92</td><td>0.05</td><td>0.03</td><td>0.08</td><td>0.06</td></tr>
+            <tr class="is-ours"><td class="has-text-left"><b>DriveMoT-Depth (Ours)</b></td><td>&#10007;</td><td><b>0.27</b></td><td><u>0.80</u></td><td>1.63</td><td><u>0.90</u></td><td>0.05</td><td><u>0.02</u></td><td><u>0.07</u></td><td><u>0.05</u></td></tr>
+            <tr class="is-ours"><td class="has-text-left"><b>DriveMoT-DINO (Ours)</b></td><td>&#10007;</td><td><u>0.28</u></td><td>0.81</td><td>1.62</td><td><u>0.90</u></td><td>0.04</td><td><b>0.01</b></td><td><b>0.06</b></td><td><b>0.04</b></td></tr>
+            <!-- END table:nuscenes -->
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">
+      Open-loop planning on nuScenes. Methods marked &#10007; are trained on NAVSIM only and evaluated zero-shot. <b>Bold</b> and <u>underlined</u> values indicate the best and second-best results. Avg. is computed from unrounded values. Without nuScenes fine-tuning, DriveMoT-Depth attains the lowest 1&nbsp;s L2 error at 0.27&nbsp;m, while DriveMoT-DINO attains the lowest average collision rate at 0.04% among the methods in the table. Relative to DriveMoT-Base, both visual experts reduce the average L2 error from 0.92 to 0.90&nbsp;m.
+    </p>
+    <figure class="fig paper">
+      <img src="static/images/nuscenes_zero_shot.jpg" width="2063" height="1107" loading="lazy" alt="Two zero-shot nuScenes scenes with the imagined futures and the planned trajectories of DriveMoT-DINO and DriveVA.">
+    </figure>
+    <p class="caption">
+      <b>Video&ndash;trajectory consistency on nuScenes.</b> Two zero-shot scenes: a rain scene in which the logged vehicle turns right (top) and a slow start behind a bus through an intersection (bottom). Rows: DriveMoT-DINO and the released DriveVA. The first three columns show the imagined future at +1, +2, and +3&nbsp;s, whereas the fourth column shows the recorded frame at +3&nbsp;s. The last column overlays the logged trajectory (green) and the predicted trajectory (red) on the current frame, with a top-down view in the inset. L2 denotes the trajectory error at each horizon. In the top scene DriveMoT-DINO imagines the turn and plans it. DriveVA instead imagines and plans a straight path. In the bottom scene DriveMoT-DINO imagines the bus moving ahead and matches the logged progress. DriveVA, in contrast, imagines a slower scene and falls 2&nbsp;m behind.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="robustness">
+  <div class="section-inner">
+    <p class="eyebrow">Robustness</p>
+    <h2>Robustness to Visual Corruptions</h2>
+    <p class="lede">PDMS under four corruption types at five degradation levels.</p>
+    <figure class="fig paper">
+      <img src="static/images/corruption_robustness.png" width="2063" height="536" loading="lazy" alt="PDMS of DriveVA, SimWAM, DriveWAM and the three DriveMoT variants under low light, over-exposure, sensor noise and fog at degradation levels 1 to 5.">
+    </figure>
+    <p class="caption">
+      <b>Robustness to visual corruptions.</b> PDMS (&uarr;) under low light, over-exposure, sensor noise, and fog at degradation levels 1&ndash;5. Example images show each corruption at levels&nbsp;3 and&nbsp;5.
+    </p>
+    <div class="prose">
+      <p>
+        We compare DriveMoT-DINO and DriveMoT-Depth with DriveVA, SimWAM, and DriveWAM under four corruption types at five degradation levels. Both visual-expert variants outperform DriveMoT-Base and the three external baselines at every tested degradation level, showing that their planning gains persist under visual corruptions. Over-exposure causes the largest drop in planning performance. From level&nbsp;1 to level&nbsp;5, SimWAM and DriveWAM lose more than 4 PDMS points, whereas both DriveMoT variants lose only about 2.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="scaling">
+  <div class="section-inner">
+    <p class="eyebrow">Scaling</p>
+    <h2>Scaling with Driving Videos</h2>
+    <p class="lede">Visual world adaptation on additional driving videos without trajectory supervision.</p>
+    <div class="prose">
+      <p>
+        Since the teacher targets come from video frames alone, the visual supervision requires no HD maps or semantic labels. We vary the amount of additional video from PhysicalAI-Autonomous-Vehicles (PAI) used for visual world adaptation without ego-pose supervision, then train for planning on NAVSIM. Across the tested data scales, the <code>navhard</code> EPDMS of DriveMoT-DINO increases monotonically from 41.0 with NAVSIM videos alone to 43.9 with 1,000 additional hours, a 7.1% relative improvement. The gain is concentrated in S2, which improves by 6.3%, compared with 0.4% for S1. While additional videos also raise the EPDMS of DriveMoT-Base to 42.4, DriveMoT-DINO remains 1.5 points higher at this scale, indicating that visual supervision adds to the benefit of additional videos. A variant that also uses the PAI ego poses in the second stage reaches 44.1. Driving videos without human annotations therefore benefit planning in this study.
+      </p>
+    </div>
+    <div class="duo">
+      <div class="table-wrap">
+        <table class="results">
+          <thead>
+            <tr>
+              <th rowspan="2" class="has-text-left">Method</th>
+              <th rowspan="2">PAI videos</th>
+              <th colspan="3"><code>navhard</code></th>
+            </tr>
+            <tr>
+              <th>S1 &uarr;</th><th>S2 &uarr;</th><th>EPDMS &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- BEGIN table:scaling -->
+            <tr><td class="has-text-left">DriveMoT-Base</td><td>0&nbsp;h</td><td>85.4</td><td>47.1</td><td>39.9</td></tr>
+            <tr><td class="has-text-left">DriveMoT-DINO</td><td>0&nbsp;h</td><td>85.6</td><td>47.9</td><td>41.0</td></tr>
+            <tr><td class="has-text-left">DriveMoT-Base</td><td>1,000&nbsp;h</td><td>83.9</td><td>50.2</td><td>42.4</td></tr>
+            <tr><td class="has-text-left">DriveMoT-DINO</td><td>1,000&nbsp;h</td><td>85.9</td><td>50.9</td><td>43.9</td></tr>
+            <!-- END table:scaling -->
+          </tbody>
+        </table>
+      </div>
+      <figure class="fig paper">
+        <img src="static/images/scaling.png" width="1701" height="924" loading="lazy" alt="navhard EPDMS, S1 and S2 of DriveMoT-DINO as the amount of additional PAI video grows from 0 to 1,000 hours.">
+      </figure>
+    </div>
+    <p class="caption">
+      <b>Scaling visual pretraining data for downstream planning.</b> Table: <code>navhard</code> scores with and without 1,000&nbsp;h of additional PAI videos, which are used without ego-pose supervision. Plot: DriveMoT-DINO on <code>navhard</code>. Gains are relative to the 0&nbsp;h setting, which uses NAVSIM-only visual adaptation. The left axis reads the EPDMS curve and the stars in absolute EPDMS. The red star marks the 1,000&nbsp;h model that also uses their ego poses, and the blue star marks DriveMoT-Base at 1,000&nbsp;h.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="citation">
+  <div class="section-inner">
+    <p class="eyebrow">Citation</p>
+    <h2>Citation</h2>
+    <p class="lede">If you find our work helpful, please consider citing us.</p>
+    <div class="bibtex">
+      <button class="copy" type="button" data-copy="#bibtex-entry">Copy</button>
+      <pre><code id="bibtex-entry">@article{liu2026drivemot,
+  title={DriveMoT: A Mixture of Transformers with Plug-in Visual Experts
+         for Driving World Action Modeling},
+  author={Liu, Jiaming and Ye, Xin and Jacobson, Philip and Park, Sungheon and
+          Merino, Liam and Li, Zhen and Zhang, Yimeng and Yaman, Burhan},
+  journal={arXiv preprint arXiv:2612.12541},
+  year={2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>The page design is inspired by the <a href="https://www.shinjeongkim.com/avit/" target="_blank" rel="noopener">Active Vision Transformers</a> project page.</p>
+</footer>
+
 </body>
 </html>
